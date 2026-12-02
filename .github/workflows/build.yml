@@ -1,0 +1,861 @@
+name: Build Formulas APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clean workspace
+        run: rm -rf *
+
+      - name: Generate project structure
+        run: |
+          mkdir -p app/src/main/java/com/sava/egeformulas
+
+          cat << 'EOF' > gradle.properties
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2048m
+          EOF
+
+          cat << 'EOF' > settings.gradle.kts
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "EgeFormulasApp"
+          include(":app")
+          EOF
+
+          cat << 'EOF' > build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.2.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.22" apply false
+          }
+          EOF
+
+          cat << 'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.sava.egeformulas"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.sava.egeformulas"
+                  minSdk = 26
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          dependencies {
+              implementation("androidx.core:core-ktx:1.12.0")
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:allowBackup="true"
+                  android:label="ЕГЭ Формулы"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:windowSoftInputMode="adjustResize"
+                      android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/sava/egeformulas/FormulaData.kt
+          package com.sava.egeformulas
+
+          data class FormulaItem(
+              val id: String,
+              val subject: String,      // "physics" | "math"
+              val category: String,     // раздел
+              val title: String,
+              val canUseDirect: Boolean, // true = можно сразу по кодификатору, false = нужен вывод
+              val mathMl: String,       // основная формула в MathML
+              val legend: String,       // расшифровка величин
+              val derivationMathMl: String, // пошаговый вывод или пояснение
+              val tags: String          // скрытые теги для быстрого поиска
+          )
+
+          object FormulaRepository {
+
+              val constantsHtml = """
+                  <html><head><style>
+                  body { background:#121419; color:#ECEEF2; font-family:sans-serif; font-size:13px; margin:0; padding:12px; }
+                  h4 { color:#E88CA8; margin:14px 0 6px 0; font-size:11px; letter-spacing:1px; text-transform:uppercase; }
+                  table { width:100%; border-collapse:collapse; }
+                  td { padding:6px 4px; border-bottom:1px solid #1E222B; vertical-align:top; }
+                  .val { color:#7EB6D9; font-family:monospace; font-weight:bold; text-align:right; white-space:nowrap; }
+                  </style></head><body>
+                  <h4>Физика (справочные данные ЕГЭ)</h4>
+                  <table>
+                    <tr><td>Ускорение свободного падения <i>g</i></td><td class="val">10 м/с²</td></tr>
+                    <tr><td>Гравитационная постоянная <i>G</i></td><td class="val">6.67·10⁻¹¹ Н·м²/кг²</td></tr>
+                    <tr><td>Универсальная газовая <i>R</i></td><td class="val">8.31 Дж/(моль·К)</td></tr>
+                    <tr><td>Постоянная Больцмана <i>k</i></td><td class="val">1.38·10⁻²³ Дж/К</td></tr>
+                    <tr><td>Число Авогадро <i>N<sub>A</sub></i></td><td class="val">6·10²³ моль⁻¹</td></tr>
+                    <tr><td>Элементарный заряд <i>e</i></td><td class="val">1.6·10⁻¹⁹ Кл</td></tr>
+                    <tr><td>Коэф. в законе Кулона <i>k</i></td><td class="val">9·10⁹ Н·м²/Кл²</td></tr>
+                    <tr><td>Скорость света в вакууме <i>c</i></td><td class="val">3·10⁸ м/с</td></tr>
+                    <tr><td>Постоянная Планка <i>h</i></td><td class="val">6.6·10⁻³⁴ Дж·с</td></tr>
+                    <tr><td>Плотность воды / льда</td><td class="val">1000 / 900 кг/м³</td></tr>
+                    <tr><td>Уд. теплоёмкость воды / льда</td><td class="val">4200 / 2100 Дж/(кг·К)</td></tr>
+                    <tr><td>Уд. теплота плавления льда <i>λ</i></td><td class="val">3.3·10⁵ Дж/кг</td></tr>
+                    <tr><td>Уд. теплота парообразования <i>L</i></td><td class="val">2.3·10⁶ Дж/кг</td></tr>
+                    <tr><td>Молярная масса: H₂ / He / N₂ / O₂ / воздух</td><td class="val">2 / 4 / 28 / 32 / 29 г/моль</td></tr>
+                  </table>
+                  <h4>Профмат (табличные значения)</h4>
+                  <table>
+                    <tr><td>sin 30° / 45° / 60°</td><td class="val">1/2  |  √2/2  |  √3/2</td></tr>
+                    <tr><td>cos 30° / 45° / 60°</td><td class="val">√3/2  |  √2/2  |  1/2</td></tr>
+                    <tr><td>tg 30° / 45° / 60°</td><td class="val">1/√3  |  1  |  √3</td></tr>
+                    <tr><td>log<sub>a</sub>1  |  log<sub>a</sub>a</td><td class="val">0  |  1</td></tr>
+                  </table>
+                  </body></html>
+              """.trimIndent()
+
+              val allFormulas = listOf(
+                  // ==================== ФИЗИКА: КИНЕМАТИКА ====================
+                  FormulaItem(
+                      id = "phys_kin_1",
+                      subject = "physics",
+                      category = "Кинематика",
+                      title = "Дальность полёта в баллистике",
+                      canUseDirect = false,
+                      mathMl = "<math><mi>L</mi><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mi>sin</mi><mo>(</mo><mn>2</mn><mi>α</mi><mo>)</mo></mrow><mi>g</mi></mfrac></math>",
+                      legend = "v₀ — начальная скорость, α — угол к горизонту (приземление на том же уровне)",
+                      derivationMathMl = """
+                          <div><b>1.</b> Проекции: <math><msub><mi>v</mi><mi>x</mi></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>α</mi></math>, <math><msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>α</mi><mo>−</mo><mi>g</mi><mi>t</mi></math>.</div>
+                          <div><b>2.</b> В верхней точке <math><msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><mn>0</mn><mo>⇒</mo><msub><mi>t</mi><mtext>под</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>α</mi></mrow><mi>g</mi></mfrac></math>.</div>
+                          <div><b>3.</b> Полное время <math><msub><mi>t</mi><mtext>пол</mtext></msub><mo>=</mo><mn>2</mn><msub><mi>t</mi><mtext>под</mtext></msub></math>.</div>
+                          <div><b>4.</b> <math><mi>L</mi><mo>=</mo><msub><mi>v</mi><mi>x</mi></msub><msub><mi>t</mi><mtext>пол</mtext></msub><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mo>·</mo><mn>2</mn><mi>sin</mi><mi>α</mi><mi>cos</mi><mi>α</mi></mrow><mi>g</mi></mfrac><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mi>sin</mi><mn>2</mn><mi>α</mi></mrow><mi>g</mi></mfrac></math>.</div>
+                      """.trimIndent(),
+                      tags = "баллистика бросок под углом дальность полета снаряд кинематика"
+                  ),
+                  FormulaItem(
+                      id = "phys_kin_2",
+                      subject = "physics",
+                      category = "Кинематика",
+                      title = "Максимальная высота подъёма",
+                      canUseDirect = false,
+                      mathMl = "<math><msub><mi>H</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi></mrow><mrow><mn>2</mn><mi>g</mi></mrow></mfrac></math>",
+                      legend = "H_max — высота верхней точки траектории над точкой броска",
+                      derivationMathMl = """
+                          <div><b>1.</b> Из формулы перемещения без времени по оси Y: <math><msubsup><mi>v</mi><mi>y</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>v</mi><mrow><mn>0</mn><mi>y</mi></mrow><mn>2</mn></msubsup><mo>=</mo><mo>−</mo><mn>2</mn><mi>g</mi><msub><mi>H</mi><mtext>max</mtext></msub></math>.</div>
+                          <div><b>2.</b> В верхней точке <math><msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><mn>0</mn></math>, а <math><msub><mi>v</mi><mrow><mn>0</mn><mi>y</mi></mrow></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>α</mi></math>.</div>
+                          <div><b>3.</b> Подставляем и выражаем: <math><msub><mi>H</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi></mrow><mrow><mn>2</mn><mi>g</mi></mrow></mfrac></math>.</div>
+                      """.trimIndent(),
+                      tags = "баллистика максимальная высота подъем угол кинематика"
+                  ),
+                  FormulaItem(
+                      id = "phys_kin_3",
+                      subject = "physics",
+                      category = "Кинематика",
+                      title = "Уравнение траектории в баллистике",
+                      canUseDirect = false,
+                      mathMl = "<math><mi>y</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mi>x</mi><mi>tg</mi><mi>α</mi><mo>−</mo><mfrac><mrow><mi>g</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><msup><mi>cos</mi><mn>2</mn></msup><mi>α</mi></mrow></mfrac></math>",
+                      legend = "Связь координаты y от x (парабола) без явного времени t",
+                      derivationMathMl = """
+                          <div><b>1.</b> Координаты от времени: <math><mi>x</mi><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>α</mi><mo>·</mo><mi>t</mi></math> и <math><mi>y</mi><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>α</mi><mo>·</mo><mi>t</mi><mo>−</mo><mfrac><mrow><mi>g</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></math>.</div>
+                          <div><b>2.</b> Выражаем время из первого: <math><mi>t</mi><mo>=</mo><mfrac><mi>x</mi><mrow><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>α</mi></mrow></mfrac></math>.</div>
+                          <div><b>3.</b> Подставляем <math><mi>t</mi></math> во второе уравнение и сокращаем <math><msub><mi>v</mi><mn>0</mn></msub></math>.</div>
+                      """.trimIndent(),
+                      tags = "уравнение траектории парабола баллистика координата стенка"
+                  ),
+                  FormulaItem(
+                      id = "phys_kin_4",
+                      subject = "physics",
+                      category = "Кинематика",
+                      title = "Перемещение без времени и окружность",
+                      canUseDirect = true,
+                      mathMl = "<math><msub><mi>S</mi><mi>x</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mi>x</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><msub><mi>a</mi><mi>x</mi></msub></mrow></mfrac><mspace width="1.2em"/><msub><mi>a</mi><mtext>ц</mtext></msub><mo>=</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mi>R</mi></mfrac><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><mi>R</mi></math>",
+                      legend = "a_ц — центростремительное ускорение, ω = 2π/T — угловая скорость",
+                      derivationMathMl = """
+                          <div><b>Кодификатор:</b> обе формулы входят в базовый список ЕГЭ и применяются напрямую без вывода.</div>
+                          <div>Связь линейной и угловой скорости: <math><mi>v</mi><mo>=</mo><mi>ω</mi><mi>R</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>R</mi></mrow><mi>T</mi></mfrac></math>.</div>
+                      """.trimIndent(),
+                      tags = "перемещение без времени центростремительное ускорение окружность период частота"
+                  ),
+
+                  // ==================== ФИЗИКА: ДИНАМИКА ====================
+                  FormulaItem(
+                      id = "phys_dyn_1",
+                      subject = "physics",
+                      category = "Динамика",
+                      title = "Второй закон Ньютона и сила трения",
+                      canUseDirect = true,
+                      mathMl = "<math><mover><mi>F</mi><mo>→</mo></mover><mo>=</mo><mi>m</mi><mover><mi>a</mi><mo>→</mo></mover><mspace width="1.2em"/><msub><mi>F</mi><mtext>тр</mtext></msub><mo>=</mo><mi>μ</mi><mi>N</mi></math>",
+                      legend = "μ — коэффициент трения скольжения, N — сила нормальной реакции опоры",
+                      derivationMathMl = """
+                          <div><b>Важно на ЕГЭ:</b> сила трения покоя <math><msub><mi>F</mi><mtext>тр.пок</mtext></msub><mo>≤</mo><mi>μ</mi><mi>N</mi></math> находится только из равновесия сил, а не по формуле <math><mi>μ</mi><mi>N</mi></math>!</div>
+                          <div>На наклонной плоскости с углом <math><mi>α</mi></math> (без доп. вертикальных сил): <math><mi>N</mi><mo>=</mo><mi>m</mi><mi>g</mi><mi>cos</mi><mi>α</mi></math>.</div>
+                      """.trimIndent(),
+                      tags = "ньютон сила трения реакция опоры наклонная плоскость брусок"
+                  ),
+                  FormulaItem(
+                      id = "phys_dyn_2",
+                      subject = "physics",
+                      category = "Динамика",
+                      title = "Первая космическая скорость",
+                      canUseDirect = false,
+                      mathMl = "<math><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mfrac></msqrt><mo>=</mo><msqrt><mi>g</mi><mi>R</mi></msqrt></math>",
+                      legend = "M — масса планеты, R — радиус планеты, h — высота орбиты над поверхностью",
+                      derivationMathMl = """
+                          <div><b>1.</b> По II закону Ньютона единственная сила — гравитация: <math><mi>G</mi><mfrac><mrow><mi>M</mi><mi>m</mi></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac><mo>=</mo><mi>m</mi><msub><mi>a</mi><mtext>ц</mtext></msub></math>.</div>
+                          <div><b>2.</b> Подставляем <math><msub><mi>a</mi><mtext>ц</mtext></msub><mo>=</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mi>r</mi></mfrac></math>, где <math><mi>r</mi><mo>=</mo><mi>R</mi><mo>+</mo><mi>h</mi></math>.</div>
+                          <div><b>3.</b> Сокращаем <math><mi>m</mi></math> и <math><mi>r</mi></math> → получаем <math><mi>v</mi><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mfrac></msqrt></math>. У поверхности (<math><mi>h</mi><mo>=</mo><mn>0</mn></math>): <math><mi>G</mi><mi>M</mi><mo>=</mo><mi>g</mi><msup><mi>R</mi><mn>2</mn></msup><mo>⇒</mo><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msqrt><mi>g</mi><mi>R</mi></msqrt></math>.</div>
+                      """.trimIndent(),
+                      tags = "первая космическая скорость спутник орбита планета гравитация"
+                  ),
+
+                  // ==================== ФИЗИКА: СТАТИКА И ГИДРОСТАТИКА ====================
+                  FormulaItem(
+                      id = "phys_stat_1",
+                      subject = "physics",
+                      category = "Статика и Гидростатика",
+                      title = "Правило моментов и кинематическая связь блока",
+                      canUseDirect = true,
+                      mathMl = "<math><msub><mi>M</mi><mn>1</mn></msub><mo>+</mo><msub><mi>M</mi><mn>2</mn></msub><mo>+</mo><mo>…</mo><mo>=</mo><mn>0</mn><mspace width="1.2em"/><msub><mi>a</mi><mtext>оси</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac></math>",
+                      legend = "M = ±F·d (d — плечо силы), связь ускорений подвижного блока",
+                      derivationMathMl = """
+                          <div><b>Подвижный блок:</b></div>
+                          <div><b>1.</b> Длина нерастяжимой нити постоянна: <math><mo>(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mtext>оси</mtext></msub><mo>)</mo><mo>+</mo><mo>(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mtext>оси</mtext></msub><mo>)</mo><mo>=</mo><mtext>const</mtext></math>.</div>
+                          <div><b>2.</b> Дважды дифференцируя по времени: <math><msub><mi>a</mi><mtext>оси</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac></math>. Если один конец закреплён (<math><msub><mi>a</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></math>), то груз на нити движется в 2 раза быстрее оси блока (<math><msub><mi>a</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><msub><mi>a</mi><mtext>оси</mtext></msub></math>).</div>
+                      """.trimIndent(),
+                      tags = "статика момент силы плечо рычаг подвижный блок кинематическая связь нить"
+                  ),
+                  FormulaItem(
+                      id = "phys_stat_2",
+                      subject = "physics",
+                      category = "Статика и Гидростатика",
+                      title = "Гидростатическое давление и сила Архимеда",
+                      canUseDirect = true,
+                      mathMl = "<math><mi>p</mi><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>ρ</mi><mi>g</mi><mi>h</mi><mspace width="1.2em"/><msub><mi>F</mi><mtext>А</mtext></msub><mo>=</mo><msub><mi>ρ</mi><mtext>ж</mtext></msub><mi>g</mi><msub><mi>V</mi><mtext>погр</mtext></msub></math>",
+                      legend = "ρ_ж — плотность жидкости, V_погр — объём погружённой части тела",
+                      derivationMathMl = """
+                          <div><b>Условие плавания:</b> если тело плавает в равновесии, то <math><msub><mi>F</mi><mtext>А</mtext></msub><mo>=</mo><mi>m</mi><mi>g</mi><mo>⇒</mo><msub><mi>ρ</mi><mtext>ж</mtext></msub><msub><mi>V</mi><mtext>погр</mtext></msub><mo>=</mo><msub><mi>ρ</mi><mtext>тела</mtext></msub><mi>V</mi></math>.</div>
+                      """.trimIndent(),
+                      tags = "гидростатика давление столба жидкости архимед плавание плотность"
+                  ),
+
+                  // ==================== ФИЗИКА: ЗАКОНЫ СОХРАНЕНИЯ ====================
+                  FormulaItem(
+                      id = "phys_cons_1",
+                      subject = "physics",
+                      category = "Законы сохранения",
+                      title = "Импульс, энергия пружины и теорема об изменении E_к",
+                      canUseDirect = true,
+                      mathMl = "<math><msub><mover><mi>p</mi><mo>→</mo></mover><mtext>до</mtext></msub><mo>=</mo><msub><mover><mi>p</mi><mo>→</mo></mover><mtext>после</mtext></msub><mspace width="1.2em"/><mi>Δ</mi><msub><mi>E</mi><mtext>к</mtext></msub><mo>=</mo><msub><mi>A</mi><mtext>всех сил</mtext></msub><mspace width="1.2em"/><msub><mi>E</mi><mtext>п</mtext></msub><mo>=</mo><mfrac><mrow><mi>k</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></math>",
+                      legend = "ΔE_мех = A_неконсервативных сил (например, работы силы трения A_тр)",
+                      derivationMathMl = """
+                          <div><b>Ловушка в №26 на ЕГЭ:</b> при абсолютно неупругом ударе (слипании тел) работает <b>только ЗСИ</b>, механическая энергия не сохраняется — часть уходит в тепло <math><mi>Q</mi><mo>=</mo><msub><mi>E</mi><mtext>к.нач</mtext></msub><mo>−</mo><msub><mi>E</mi><mtext>к.кон</mtext></msub></math>.</div>
+                      """.trimIndent(),
+                      tags = "импульс кинетическая потенциальная энергия пружина удар работа трения"
+                  ),
+
+                  // ==================== ФИЗИКА: МКТ И ТЕРМОДИНАМИКА ====================
+                  FormulaItem(
+                      id = "phys_mkt_1",
+                      subject = "physics",
+                      category = "МКТ и Термодинамика",
+                      title = "Менделеев–Клапейрон и основное уравнение МКТ",
+                      canUseDirect = true,
+                      mathMl = "<math><mi>p</mi><mi>V</mi><mo>=</mo><mfrac><mi>m</mi><mi>M</mi></mfrac><mi>R</mi><mi>T</mi><mspace width="1.2em"/><mi>p</mi><mo>=</mo><mi>n</mi><mi>k</mi><mi>T</mi><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>n</mi><msub><mover><mi>E</mi><mo>¯</mo></mover><mtext>к</mtext></msub></math>",
+                      legend = "T = t°C + 273 [К], n = N/V — концентрация молекул, E_к = (3/2)kT",
+                      derivationMathMl = """
+                          <div><b>Вывод связи давления и плотности:</b> из <math><mi>p</mi><mi>V</mi><mo>=</mo><mfrac><mi>m</mi><mi>M</mi></mfrac><mi>R</mi><mi>T</mi></math> делим на <math><mi>V</mi></math> и получаем <math><mi>p</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>R</mi><mi>T</mi></mrow><mi>M</mi></mfrac></math> (на ЕГЭ лучше выводить в 1 строчку из Менделеева–Клапейрона).</div>
+                      """.trimIndent(),
+                      tags = "мкт идеальный газ менделеев клапейрон давление температура концентрация"
+                  ),
+                  FormulaItem(
+                      id = "phys_mkt_2",
+                      subject = "physics",
+                      category = "МКТ и Термодинамика",
+                      title = "I закон термодинамики и КПД цикла",
+                      canUseDirect = true,
+                      mathMl = "<math><mi>Q</mi><mo>=</mo><mi>Δ</mi><mi>U</mi><mo>+</mo><mi>A</mi><mspace width="1.2em"/><mi>Δ</mi><mi>U</mi><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi><mspace width="1.2em"/><mi>η</mi><mo>=</mo><mfrac><mrow><msub><mi>Q</mi><mtext>н</mtext></msub><mo>−</mo><mo>|</mo><msub><mi>Q</mi><mtext>х</mtext></msub><mo>|</mo></mrow><msub><mi>Q</mi><mtext>н</mtext></msub></mfrac></math>",
+                      legend = "ΔU = (3/2)νRΔT — только для одноатомного газа; η_Карно = 1 − T_х / T_н",
+                      derivationMathMl = """
+                          <div><b>Изобарный процесс (p = const):</b> <math><mi>A</mi><mo>=</mo><mi>p</mi><mi>Δ</mi><mi>V</mi><mo>=</mo><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi></math>, тогда <math><mi>Q</mi><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi><mo>+</mo><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi><mo>=</mo><mfrac><mn>5</mn><mn>2</mn></mfrac><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi></math>.</div>
+                          <div><b>Адиабата (Q = 0):</b> <math><mi>A</mi><mo>=</mo><mo>−</mo><mi>Δ</mi><mi>U</mi></math>.</div>
+                      """.trimIndent(),
+                      tags = "термодинамика кпд карно внутренняя энергия работа газа изобара адиабата влажность"
+                  ),
+
+                  // ==================== ФИЗИКА: ЭЛЕКТРОДИНАМИКА ====================
+                  FormulaItem(
+                      id = "phys_el_1",
+                      subject = "physics",
+                      category = "Электродинамика",
+                      title = "Конденсатор и энергия электрического поля",
+                      canUseDirect = true,
+                      mathMl = "<math><mi>C</mi><mo>=</mo><mfrac><mi>q</mi><mi>U</mi></mfrac><mo>=</mo><mfrac><mrow><mi>ε</mi><msub><mi>ε</mi><mn>0</mn></msub><mi>S</mi></mrow><mi>d</mi></mfrac><mspace width="1.2em"/><msub><mi>W</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mi>C</mi><msup><mi>U</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mo>=</mo><mfrac><msup><mi>q</mi><mn>2</mn></msup><mrow><mn>2</mn><mi>C</mi></mrow></mfrac></math>",
+                      legend = "ε — диэлектрическая проницаемость, S — площадь пластин, d — расстояние",
+                      derivationMathMl = """
+                          <div><b>Правило для задач с раздвиганием пластин:</b></div>
+                          <div>• Если конденсатор <b>подключён к батарейке</b> → <math><mi>U</mi><mo>=</mo><mtext>const</mtext></math>.</div>
+                          <div>• Если конденсатор <b>отключён от источника</b> → <math><mi>q</mi><mo>=</mo><mtext>const</mtext></math>.</div>
+                      """.trimIndent(),
+                      tags = "конденсатор электроемкость заряд напряжение энергия поля пластины"
+                  ),
+                  FormulaItem(
+                      id = "phys_el_2",
+                      subject = "physics",
+                      category = "Электродинамика",
+                      title = "Закон Ома для полной цепи и мощность",
+                      canUseDirect = true,
+                      mathMl = "<math><mi>I</mi><mo>=</mo><mfrac><mi>ℰ</mi><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow></mfrac><mspace width="1.2em"/><msub><mi>P</mi><mi>R</mi></msub><mo>=</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi><mo>=</mo><mfrac><msubsup><mi>U</mi><mi>R</mi><mn>2</mn></msubsup><mi>R</mi></mfrac></math>",
+                      legend = "ℰ — ЭДС источника, r — внутреннее сопротивление, I_кз = ℰ/r",
+                      derivationMathMl = """
+                          <div><b>Максимум полезной мощности:</b> мощность во внешней цепи <math><msub><mi>P</mi><mi>R</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mi>ℰ</mi><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mi>R</mi></math> достигает максимума при равенстве сопротивлений <math><mi>R</mi><mo>=</mo><mi>r</mi></math> и равна <math><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><msup><mi>ℰ</mi><mn>2</mn></msup><mrow><mn>4</mn><mi>r</mi></mrow></mfrac></math> (на ЕГЭ выводится через производную <math><mi>P</mi><mo>'</mo><mo>(</mo><mi>R</mi><mo>)</mo><mo>=</mo><mn>0</mn></math>).</div>
+                      """.trimIndent(),
+                      tags = "закон ома полная цепь эдс внутреннее сопротивление мощность джоуль ленц"
+                  ),
+                  FormulaItem(
+                      id = "phys_el_3",
+                      subject = "physics",
+                      category = "Электродинамика",
+                      title = "Сила Ампера, Лоренца и формула Томсона",
+                      canUseDirect = true,
+                      mathMl = "<math><msub><mi>F</mi><mtext>А</mtext></msub><mo>=</mo><mi>I</mi><mi>B</mi><mi>l</mi><mi>sin</mi><mi>α</mi><mspace width="1.2em"/><msub><mi>F</mi><mtext>Л</mtext></msub><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mi>sin</mi><mi>α</mi><mspace width="1.2em"/><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mi>L</mi><mi>C</mi></msqrt></math>",
+                      legend = "Радиус окружности заряда в магнитном поле: R = mv / (qB)",
+                      derivationMathMl = """
+                          <div><b>Вывод радиуса орбиты частицы в поле B:</b> по II закону Ньютона <math><mi>q</mi><mi>v</mi><mi>B</mi><mo>=</mo><mi>m</mi><mfrac><msup><mi>v</mi><mn>2</mn></msup><mi>R</mi></mfrac><mo>⇒</mo><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math> (обязательно писать эти 2 строчки в части 2!).</div>
+                      """.trimIndent(),
+                      tags = "магнитное поле ампер лоренц индукция томсон колебательный контур радиус"
+                  ),
+
+                  // ==================== ФИЗИКА: ОПТИКА И КВАНТЫ ====================
+                  FormulaItem(
+                      id = "phys_opt_1",
+                      subject = "physics",
+                      category = "Оптика и Кванты",
+                      title = "Тонкая линза, решётка и уравнение фотоэффекта",
+                      canUseDirect = true,
+                      mathMl = "<math><mo>±</mo><mfrac><mn>1</mn><mi>F</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><mo>±</mo><mfrac><mn>1</mn><mi>f</mi></mfrac><mspace width="1.2em"/><mi>d</mi><mi>sin</mi><mi>φ</mi><mo>=</mo><mi>k</mi><mi>λ</mi><mspace width="1.2em"/><mi>h</mi><mi>ν</mi><mo>=</mo><msub><mi>A</mi><mtext>вых</mtext></msub><mo>+</mo><mi>e</mi><msub><mi>U</mi><mtext>з</mtext></msub></math>",
+                      legend = "Г = f/d — увеличение линзы, U_з — запирающее напряжение, A_вых = hν_кр",
+                      derivationMathMl = """
+                          <div><b>Знаки в формуле тонкой линзы:</b></div>
+                          <div>• Линза собирающая → <math><mo>+</mo><mfrac><mn>1</mn><mi>F</mi></mfrac></math>, рассеивающая → <math><mo>−</mo><mfrac><mn>1</mn><mi>F</mi></mfrac></math>.</div>
+                          <div>• Изображение действительное → <math><mo>+</mo><mfrac><mn>1</mn><mi>f</mi></mfrac></math>, мнимое → <math><mo>−</mo><mfrac><mn>1</mn><mi>f</mi></mfrac></math>.</div>
+                      """.trimIndent(),
+                      tags = "оптика линза фокус дифракционная решетка фотоэффект эйнштейн кванты"
+                  ),
+
+                  // ==================== ПРОФМАТ: ТРИГОНОМЕТРИЯ ====================
+                  FormulaItem(
+                      id = "math_trig_1",
+                      subject = "math",
+                      category = "Тригонометрия",
+                      title = "Двойной угол (все 3 формы косинуса)",
+                      canUseDirect = true,
+                      mathMl = "<math><mi>sin</mi><mn>2</mn><mi>α</mi><mo>=</mo><mn>2</mn><mi>sin</mi><mi>α</mi><mi>cos</mi><mi>α</mi><mspace width="1.2em"/><mi>cos</mi><mn>2</mn><mi>α</mi><mo>=</mo><msup><mi>cos</mi><mn>2</mn></msup><mi>α</mi><mo>−</mo><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi><mo>=</mo><mn>2</mn><msup><mi>cos</mi><mn>2</mn></msup><mi>α</mi><mo>−</mo><mn>1</mn><mo>=</mo><mn>1</mn><mo>−</mo><mn>2</mn><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi></math>",
+                      legend = "Главные рабочие формулы для задания №13 (уравнения)",
+                      derivationMathMl = """
+                          <div><b>Понижение степени (половинный угол):</b></div>
+                          <div><math><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>cos</mi><mn>2</mn><mi>α</mi></mrow><mn>2</mn></mfrac><mspace width="1.5em"/><msup><mi>cos</mi><mn>2</mn></msup><mi>α</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>cos</mi><mn>2</mn><mi>α</mi></mrow><mn>2</mn></mfrac></math></div>
+                      """.trimIndent(),
+                      tags = "тригонометрия двойной угол синус косинус понижение степени"
+                  ),
+                  FormulaItem(
+                      id = "math_trig_2",
+                      subject = "math",
+                      category = "Тригонометрия",
+                      title = "Сумма и разность углов / произведение",
+                      canUseDirect = true,
+                      mathMl = "<math><mi>sin</mi><mo>(</mo><mi>α</mi><mo>±</mo><mi>β</mi><mo>)</mo><mo>=</mo><mi>sin</mi><mi>α</mi><mi>cos</mi><mi>β</mi><mo>±</mo><mi>cos</mi><mi>α</mi><mi>sin</mi><mi>β</mi><mspace width="1.2em"/><mi>cos</mi><mo>(</mo><mi>α</mi><mo>±</mo><mi>β</mi><mo>)</mo><mo>=</mo><mi>cos</mi><mi>α</mi><mi>cos</mi><mi>β</mi><mo>∓</mo><mi>sin</mi><mi>α</mi><mi>sin</mi><mi>β</mi></math>",
+                      legend = "В косинусе суммы/разности знак внутри раскрывается наоборот",
+                      derivationMathMl = """
+                          <div><b>Сумма синусов и косинусов:</b></div>
+                          <div><math><mi>sin</mi><mi>α</mi><mo>+</mo><mi>sin</mi><mi>β</mi><mo>=</mo><mn>2</mn><mi>sin</mi><mfrac><mrow><mi>α</mi><mo>+</mo><mi>β</mi></mrow><mn>2</mn></mfrac><mi>cos</mi><mfrac><mrow><mi>α</mi><mo>−</mo><mi>β</mi></mrow><mn>2</mn></mfrac></math></div>
+                          <div><math><mi>cos</mi><mi>α</mi><mo>+</mo><mi>cos</mi><mi>β</mi><mo>=</mo><mn>2</mn><mi>cos</mi><mfrac><mrow><mi>α</mi><mo>+</mo><mi>β</mi></mrow><mn>2</mn></mfrac><mi>cos</mi><mfrac><mrow><mi>α</mi><mo>−</mo><mi>β</mi></mrow><mn>2</mn></mfrac></math></div>
+                      """.trimIndent(),
+                      tags = "тригонометрия сумма углов разность произведение приведение"
+                  ),
+
+                  // ==================== ПРОФМАТ: АЛГЕБРА И ПРОИЗВОДНАЯ ====================
+                  FormulaItem(
+                      id = "math_alg_1",
+                      subject = "math",
+                      category = "Алгебра",
+                      title = "Свойства логарифмов и рационализация",
+                      canUseDirect = true,
+                      mathMl = "<math><msub><mi>log</mi><mi>a</mi></msub><mi>b</mi><mo>=</mo><mfrac><mrow><msub><mi>log</mi><mi>c</mi></msub><mi>b</mi></mrow><mrow><msub><mi>log</mi><mi>c</mi></msub><mi>a</mi></mrow></mfrac><mspace width="1.2em"/><msub><mi>log</mi><msup><mi>a</mi><mi>k</mi></msup></msub><msup><mi>b</mi><mi>n</mi></msup><mo>=</mo><mfrac><mi>n</mi><mi>k</mi></mfrac><msub><mi>log</mi><mi>a</mi></msub><mo>|</mo><mi>b</mi><mo>|</mo></math>",
+                      legend = "ОДЗ: основание a > 0, a ≠ 1; аргумент b > 0 (при чётной степени ставим модуль!)",
+                      derivationMathMl = """
+                          <div><b>Метод рационализации для №15 (неравенства):</b></div>
+                          <div>На ОДЗ знак выражения <math><msub><mi>log</mi><mrow><mi>h</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></msub><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><msub><mi>log</mi><mrow><mi>h</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></msub><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo></math> совпадает со знаком <math><mo>(</mo><mi>h</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mn>1</mn><mo>)</mo><mo>(</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo></math>.</div>
+                      """.trimIndent(),
+                      tags = "логарифм рационализация неравенство одз степень модуль"
+                  ),
+                  FormulaItem(
+                      id = "math_der_1",
+                      subject = "math",
+                      category = "Производная",
+                      title = "Таблица производных и правила дифференцирования",
+                      canUseDirect = true,
+                      mathMl = "<math><mo>(</mo><mi>u</mi><mi>v</mi><mo>)</mo><mo>'</mo><mo>=</mo><mi>u</mi><mo>'</mo><mi>v</mi><mo>+</mo><mi>u</mi><mi>v</mi><mo>'</mo><mspace width="1.2em"/><msup><mrow><mo>(</mo><mfrac><mi>u</mi><mi>v</mi></mfrac><mo>)</mo></mrow><mo>'</mo></msup><mo>=</mo><mfrac><mrow><mi>u</mi><mo>'</mo><mi>v</mi><mo>−</mo><mi>u</mi><mi>v</mi><mo>'</mo></mrow><msup><mi>v</mi><mn>2</mn></msup></mfrac><mspace width="1.2em"/><mo>(</mo><mi>ln</mi><mi>x</mi><mo>)</mo><mo>'</mo><mo>=</mo><mfrac><mn>1</mn><mi>x</mi></mfrac></math>",
+                      legend = "Касательная: k = f'(x₀) = tg α; (e^x)' = e^x; (a^x)' = a^x · ln a",
+                      derivationMathMl = """
+                          <div><b>Сложная функция:</b> <math><mo>(</mo><mi>f</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>)</mo><mo>'</mo><mo>=</mo><mi>f</mi><mo>'</mo><mo>(</mo><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>·</mo><mi>g</mi><mo>'</mo><mo>(</mo><mi>x</mi><mo>)</mo></math>.</div>
+                          <div>Пример: <math><msup><mrow><mo>(</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>x</mi><mo>−</mo><mn>5</mn></mrow></msup><mo>)</mo></mrow><mo>'</mo></msup><mo>=</mo><mn>2</mn><msup><mi>e</mi><mrow><mn>2</mn><mi>x</mi><mo>−</mo><mn>5</mn></mrow></msup></math>.</div>
+                      """.trimIndent(),
+                      tags = "производная касательная экстремум минимум максимум сложная функция"
+                  ),
+
+                  // ==================== ПРОФМАТ: ПЛАНИМЕТРИЯ И СТЕРЕОМЕТРИЯ ====================
+                  FormulaItem(
+                      id = "math_plan_1",
+                      subject = "math",
+                      category = "Планиметрия",
+                      title = "Теорема синусов, косинусов и площади треугольника",
+                      canUseDirect = true,
+                      mathMl = "<math><mfrac><mi>a</mi><mrow><mi>sin</mi><mi>α</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mi>R</mi><mspace width="1.2em"/><msup><mi>c</mi><mn>2</mn></msup><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>a</mi><mi>b</mi><mi>cos</mi><mi>γ</mi><mspace width="1.2em"/><mi>S</mi><mo>=</mo><mi>p</mi><mi>r</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow><mrow><mn>4</mn><mi>R</mi></mrow></mfrac></math>",
+                      legend = "R — радиус описанной окружности, r — вписанной, p — полупериметр",
+                      derivationMathMl = """
+                          <div><b>Полезные факты для №17 (планиметрия):</b></div>
+                          <div>• Медианы делятся точкой пересечения в отношении <math><mn>2</mn><mo>:</mo><mn>1</mn></math> от вершины и делят треугольник на 6 равновеликих.</div>
+                          <div>• Биссектриса делит противоположную сторону пропорционально прилежащим: <math><mfrac><msub><mi>a</mi><mn>1</mn></msub><msub><mi>b</mi><mn>1</mn></msub></mfrac><mo>=</mo><mfrac><mi>a</mi><mi>b</mi></mfrac></math>.</div>
+                      """.trimIndent(),
+                      tags = "планиметрия треугольник теорема синусов косинусов радиус окружность медиана биссектриса"
+                  ),
+                  FormulaItem(
+                      id = "math_ster_1",
+                      subject = "math",
+                      category = "Стереометрия",
+                      title = "Объёмы фигур и метод координат (угол и расстояние)",
+                      canUseDirect = true,
+                      mathMl = "<math><msub><mi>V</mi><mtext>пир</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><msub><mi>S</mi><mtext>осн</mtext></msub><mi>h</mi><mspace width="1.2em"/><msub><mi>V</mi><mtext>шар</mtext></msub><mo>=</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup><mspace width="1.2em"/><mi>ρ</mi><mo>(</mo><mi>M</mi><mo>,</mo><mi>α</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mo>|</mo><mi>A</mi><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>B</mi><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mi>C</mi><msub><mi>z</mi><mn>0</mn></msub><mo>+</mo><mi>D</mi><mo>|</mo></mrow><msqrt><msup><mi>A</mi><mn>2</mn></msup><mo>+</mo><msup><mi>B</mi><mn>2</mn></msup><mo>+</mo><msup><mi>C</mi><mn>2</mn></msup></msqrt></mfrac></math>",
+                      legend = "Уравнение плоскости Ax + By + Cz + D = 0, вектор нормали n = (A; B; C)",
+                      derivationMathMl = """
+                          <div><b>Угол φ между прямой (вектор s) и плоскостью (нормаль n):</b></div>
+                          <div><math><mi>sin</mi><mi>φ</mi><mo>=</mo><mfrac><mrow><mo>|</mo><mover><mi>s</mi><mo>→</mo></mover><mo>·</mo><mover><mi>n</mi><mo>→</mo></mover><mo>|</mo></mrow><mrow><mo>|</mo><mover><mi>s</mi><mo>→</mo></mover><mo>|</mo><mo>·</mo><mo>|</mo><mover><mi>n</mi><mo>→</mo></mover><mo>|</mo></mrow></mfrac></math> (внимательно: через нормаль получается именно <b>синус</b>, а не косинус!).</div>
+                      """.trimIndent(),
+                      tags = "стереометрия объем пирамида конус шар метод координат расстояние плоскость нормаль"
+                  )
+              )
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/sava/egeformulas/MainActivity.kt
+          package com.sava.egeformulas
+
+          import android.app.Activity
+          import android.app.AlertDialog
+          import android.graphics.Color
+          import android.graphics.Typeface
+          import android.graphics.drawable.GradientDrawable
+          import android.os.Bundle
+          import android.text.Editable
+          import android.text.TextWatcher
+          import android.view.Gravity
+          import android.view.HapticFeedbackConstants
+          import android.view.View
+          import android.webkit.WebView
+          import android.widget.EditText
+          import android.widget.FrameLayout
+          import android.widget.HorizontalScrollView
+          import android.widget.LinearLayout
+          import android.widget.ScrollView
+          import android.widget.TextView
+
+          class MainActivity : Activity() {
+
+              private var currentSubject = "physics" // "physics" | "math"
+              private var currentCategory = "ВСЕ"
+              private var searchQuery = ""
+              private val expandedIds = mutableSetOf<String>()
+
+              private lateinit var btnPhys: TextView
+              private lateinit var btnMath: TextView
+              private lateinit var chipsContainer: LinearLayout
+              private lateinit var cardsContainer: LinearLayout
+              private lateinit var tvCounter: TextView
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+
+                  val root = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setBackgroundColor(Color.parseColor("#0C0D0F"))
+                      setPadding(42, 54, 42, 0)
+                  }
+
+                  // Верхняя панель: заголовок + кнопка КОНСТАНТЫ
+                  val topBar = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      gravity = Gravity.CENTER_VERTICAL
+                  }
+                  val tvTitle = TextView(this).apply {
+                      text = "ЕГЭ СПРАВОЧНИК"
+                      setTextColor(Color.parseColor("#ECEEF2"))
+                      textSize = 14f
+                      letterSpacing = 0.14f
+                      setTypeface(null, Typeface.BOLD)
+                      layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                  }
+                  val btnConst = TextView(this).apply {
+                      text = "КОНСТАНТЫ"
+                      setTextColor(Color.parseColor("#9AA0AB"))
+                      textSize = 10f
+                      letterSpacing = 0.08f
+                      setTypeface(null, Typeface.BOLD)
+                      setPadding(22, 12, 22, 12)
+                      background = makeBg("#151820", "#2A2F3B", 20f)
+                      setOnClickListener { showConstantsDialog() }
+                  }
+                  topBar.addView(tvTitle)
+                  topBar.addView(btnConst)
+                  root.addView(topBar)
+
+                  // Сегментный переключатель: ФИЗИКА / ПРОФМАТ
+                  val subjRow = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      setPadding(0, 22, 0, 14)
+                  }
+                  btnPhys = TextView(this).apply {
+                      text = "⚛  ФИЗИКА"
+                      textSize = 12f
+                      letterSpacing = 0.08f
+                      gravity = Gravity.CENTER
+                      setTypeface(null, Typeface.BOLD)
+                      setPadding(0, 22, 0, 22)
+                      setOnClickListener {
+                          it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                          currentSubject = "physics"
+                          currentCategory = "ВСЕ"
+                          rebuildCategories()
+                          renderList()
+                      }
+                  }
+                  btnMath = TextView(this).apply {
+                      text = "📐  ПРОФМАТ"
+                      textSize = 12f
+                      letterSpacing = 0.08f
+                      gravity = Gravity.CENTER
+                      setTypeface(null, Typeface.BOLD)
+                      setPadding(0, 22, 0, 22)
+                      setOnClickListener {
+                          it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                          currentSubject = "math"
+                          currentCategory = "ВСЕ"
+                          rebuildCategories()
+                          renderList()
+                      }
+                  }
+                  subjRow.addView(btnPhys, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                  subjRow.addView(btnMath, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = 14 })
+                  root.addView(subjRow)
+
+                  // Поле умного поиска
+                  val searchBox = EditText(this).apply {
+                      hint = "Поиск: баллистика, дальность, синус, блок..."
+                      setHintTextColor(Color.parseColor("#5B616E"))
+                      setTextColor(Color.parseColor("#ECEEF2"))
+                      textSize = 13f
+                      isSingleLine = true
+                      setPadding(32, 22, 32, 22)
+                      background = makeBg("#13151B", "#242833", 22f)
+                      addTextChangedListener(object : TextWatcher {
+                          override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                          override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                              searchQuery = s?.toString()?.trim()?.lowercase() ?: ""
+                              renderList()
+                          }
+                          override fun afterTextChanged(s: Editable?) {}
+                      })
+                  }
+                  root.addView(searchBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+
+                  // Горизонтальная лента разделов
+                  val catScroll = HorizontalScrollView(this).apply {
+                      isHorizontalScrollBarEnabled = false
+                      setPadding(0, 16, 0, 12)
+                  }
+                  chipsContainer = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                  catScroll.addView(chipsContainer)
+                  root.addView(catScroll)
+
+                  tvCounter = TextView(this).apply {
+                      textSize = 10f
+                      letterSpacing = 0.08f
+                      setTextColor(Color.parseColor("#6D7380"))
+                      setPadding(6, 0, 6, 12)
+                  }
+                  root.addView(tvCounter)
+
+                  // Скролл с карточками формул
+                  val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
+                  cardsContainer = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setPadding(0, 0, 0, 80)
+                  }
+                  scroll.addView(cardsContainer)
+                  root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+
+                  rebuildCategories()
+                  renderList()
+                  setContentView(root)
+              }
+
+              private fun accentHex(): String = if (currentSubject == "physics") "#E88CA8" else "#7EB6D9"
+
+              private fun isFav(id: String): Boolean =
+                  getSharedPreferences("ege_formulas_prefs", MODE_PRIVATE).getBoolean("fav_$id", false)
+
+              private fun toggleFav(id: String) {
+                  val prefs = getSharedPreferences("ege_formulas_prefs", MODE_PRIVATE)
+                  prefs.edit().putBoolean("fav_$id", !isFav(id)).apply()
+              }
+
+              private fun rebuildCategories() {
+                  val accent = accentHex()
+                  btnPhys.background = makeBg(if (currentSubject == "physics") "#22161C" else "#13151B", if (currentSubject == "physics") "#E88CA8" else "#232732", 22f)
+                  btnPhys.setTextColor(Color.parseColor(if (currentSubject == "physics") "#E88CA8" else "#7C828D"))
+
+                  btnMath.background = makeBg(if (currentSubject == "math") "#151F28" else "#13151B", if (currentSubject == "math") "#7EB6D9" else "#232732", 22f)
+                  btnMath.setTextColor(Color.parseColor(if (currentSubject == "math") "#7EB6D9" else "#7C828D"))
+
+                  chipsContainer.removeAllViews()
+                  val cats = mutableListOf("ВСЕ", "★ ШПОРА")
+                  cats.addAll(
+                      FormulaRepository.allFormulas
+                          .filter { it.subject == currentSubject }
+                          .map { it.category }
+                          .distinct()
+                  )
+
+                  for ((index, cat) in cats.withIndex()) {
+                      val selected = (cat == currentCategory)
+                      val chip = TextView(this).apply {
+                          text = cat
+                          textSize = 10.5f
+                          letterSpacing = 0.06f
+                          setTypeface(null, Typeface.BOLD)
+                          setPadding(26, 14, 26, 14)
+                          background = makeBg(if (selected) "#1F232E" else "#13151B", if (selected) accent else "#232732", 18f)
+                          setTextColor(Color.parseColor(if (selected) accent else "#8A909E"))
+                          setOnClickListener {
+                              it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                              currentCategory = cat
+                              rebuildCategories()
+                              renderList()
+                          }
+                      }
+                      val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                          if (index > 0) leftMargin = 12
+                      }
+                      chipsContainer.addView(chip, lp)
+                  }
+              }
+
+              private fun renderList() {
+                  cardsContainer.removeAllViews()
+                  val accent = accentHex()
+
+                  val filtered = FormulaRepository.allFormulas.filter { item ->
+                      val matchSubj = if (searchQuery.isNotEmpty()) true else (item.subject == currentSubject)
+                      val matchCat = when {
+                          searchQuery.isNotEmpty() -> true
+                          currentCategory == "ВСЕ" -> true
+                          currentCategory == "★ ШПОРА" -> isFav(item.id)
+                          else -> item.category == currentCategory
+                      }
+                      val matchSearch = if (searchQuery.isEmpty()) true else {
+                          item.title.lowercase().contains(searchQuery) ||
+                          item.category.lowercase().contains(searchQuery) ||
+                          item.legend.lowercase().contains(searchQuery) ||
+                          item.tags.lowercase().contains(searchQuery)
+                      }
+                      matchSubj && matchCat && matchSearch
+                  }
+
+                  tvCounter.text = "НАЙДЕНО ФОРМУЛ: ${filtered.size}  •  НАЖМИ НА КАРТОЧКУ ДЛЯ ВЫВОДА"
+
+                  for (item in filtered) {
+                      val itemAccent = if (item.subject == "physics") "#E88CA8" else "#7EB6D9"
+                      val isExpanded = expandedIds.contains(item.id)
+
+                      val card = LinearLayout(this).apply {
+                          orientation = LinearLayout.VERTICAL
+                          setPadding(28, 24, 28, 24)
+                          background = makeBg("#12141A", if (isExpanded) itemAccent else "#222631", 26f)
+                          setOnClickListener {
+                              it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                              if (expandedIds.contains(item.id)) expandedIds.remove(item.id) else expandedIds.add(item.id)
+                              renderList()
+                          }
+                      }
+                      val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                          bottomMargin = 16
+                      }
+
+                      // Верхняя строка: категория + бейдж кодификатора + звёздочка
+                      val header = LinearLayout(this).apply {
+                          orientation = LinearLayout.HORIZONTAL
+                          gravity = Gravity.CENTER_VERTICAL
+                      }
+                      val tvCat = TextView(this).apply {
+                          text = item.category.uppercase()
+                          setTextColor(Color.parseColor("#7C828D"))
+                          textSize = 9.5f
+                          letterSpacing = 0.08f
+                          setTypeface(null, Typeface.BOLD)
+                          layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                      }
+                      val badgeColor = if (item.canUseDirect) "#88C9A1" else "#E88CA8"
+                      val tvBadge = TextView(this).apply {
+                          text = if (item.canUseDirect) "МОЖНО СРАЗУ" else "НУЖЕН ВЫВОД"
+                          setTextColor(Color.parseColor(badgeColor))
+                          textSize = 9f
+                          letterSpacing = 0.06f
+                          setTypeface(null, Typeface.BOLD)
+                          setPadding(14, 6, 14, 6)
+                          background = makeBg("#181B22", badgeColor, 12f)
+                      }
+                      val fav = isFav(item.id)
+                      val btnStar = TextView(this).apply {
+                          text = if (fav) "★" else "☆"
+                          setTextColor(Color.parseColor(if (fav) "#E8C368" else "#6D7380"))
+                          textSize = 18f
+                          setPadding(20, 0, 4, 0)
+                          setOnClickListener {
+                              it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                              toggleFav(item.id)
+                              renderList()
+                          }
+                      }
+                      header.addView(tvCat)
+                      header.addView(tvBadge)
+                      header.addView(btnStar)
+                      card.addView(header)
+
+                      // Название формулы
+                      val tvName = TextView(this).apply {
+                          text = item.title
+                          setTextColor(Color.parseColor("#ECEEF2"))
+                          textSize = 15f
+                          setTypeface(null, Typeface.BOLD)
+                          setPadding(0, 10, 0, 12)
+                      }
+                      card.addView(tvName)
+
+                      // Типографская отрисовка формулы через MathML
+                      val formulaWeb = WebView(this).apply {
+                          setBackgroundColor(Color.TRANSPARENT)
+                          isVerticalScrollBarEnabled = false
+                          isHorizontalScrollBarEnabled = false
+                          setOnTouchListener { _, _ -> false }
+                          val html = """
+                              <html><head><style>
+                              body { margin:0; padding:6px 0; background:transparent; color:$itemAccent; font-size:18px; }
+                              math { font-size:19px; }
+                              </style></head><body>${item.mathMl}</body></html>
+                          """.trimIndent()
+                          loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+                      }
+                      card.addView(formulaWeb, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+
+                      // Разворачиваемый блок: расшифровка + пошаговый вывод
+                      if (isExpanded) {
+                          val tvLeg = TextView(this).apply {
+                              text = item.legend
+                              setTextColor(Color.parseColor("#9AA0AB"))
+                              textSize = 12f
+                              setPadding(0, 12, 0, 14)
+                          }
+                          card.addView(tvLeg)
+
+                          val derivWeb = WebView(this).apply {
+                              setBackgroundColor(Color.TRANSPARENT)
+                              val html = """
+                                  <html><head><style>
+                                  body { margin:0; padding:10px 12px; background:#171A22; border-radius:12px; color:#D8DCE3; font-family:sans-serif; font-size:13px; line-height:1.55; }
+                                  div { margin-bottom:6px; }
+                                  b { color:$itemAccent; }
+                                  math { color:#ECEEF2; font-size:14px; }
+                                  </style></head><body>${item.derivationMathMl}</body></html>
+                              """.trimIndent()
+                              loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+                          }
+                          card.addView(derivWeb, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+                      }
+
+                      cardsContainer.addView(card, lp)
+                  }
+              }
+
+              private fun showConstantsDialog() {
+                  val web = WebView(this).apply {
+                      setBackgroundColor(Color.parseColor("#121419"))
+                      loadDataWithBaseURL(null, FormulaRepository.constantsHtml, "text/html", "UTF-8", null)
+                  }
+                  AlertDialog.Builder(this)
+                      .setTitle("Константы и таблицы ЕГЭ")
+                      .setView(web)
+                      .setPositiveButton("Закрыть", null)
+                      .show()
+              }
+
+              private fun makeBg(fillHex: String, strokeHex: String, radius: Float): GradientDrawable {
+                  return GradientDrawable().apply {
+                      setColor(Color.parseColor(fillHex))
+                      setStroke(2, Color.parseColor(strokeHex))
+                      cornerRadius = radius
+                  }
+              }
+          }
+          EOF
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EGE-Formulas-App
+          path: app/build/outputs/apk/debug/app-debug.apk
