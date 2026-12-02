@@ -100,14 +100,14 @@ jobs:
 
           data class FormulaItem(
               val id: String,
-              val subject: String,      // "physics" | "math"
-              val category: String,     // раздел
+              val subject: String,
+              val category: String,
               val title: String,
-              val canUseDirect: Boolean, // true = можно сразу по кодификатору, false = нужен вывод
-              val mathMl: String,       // основная формула в MathML
-              val legend: String,       // расшифровка величин
-              val derivationMathMl: String, // пошаговый вывод или пояснение
-              val tags: String          // скрытые теги для быстрого поиска
+              val canUseDirect: Boolean,
+              val mathMl: String,
+              val legend: String,
+              val derivationMathMl: String,
+              val tags: String
           )
 
           object FormulaRepository {
@@ -155,7 +155,7 @@ jobs:
                       category = "Кинематика",
                       title = "Дальность полёта в баллистике",
                       canUseDirect = false,
-                      mathMl = "<math><mi>L</mi><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mi>sin</mi><mo>(</mo><mn>2</mn><mi>α</mi><mo>)</mo></mrow><mi>g</mi></mfrac></math>",
+                      mathMl = """<math><mi>L</mi><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mi>sin</mi><mo>(</mo><mn>2</mn><mi>α</mi><mo>)</mo></mrow><mi>g</mi></mfrac></math>""",
                       legend = "v₀ — начальная скорость, α — угол к горизонту (приземление на том же уровне)",
                       derivationMathMl = """
                           <div><b>1.</b> Проекции: <math><msub><mi>v</mi><mi>x</mi></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>α</mi></math>, <math><msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>α</mi><mo>−</mo><mi>g</mi><mi>t</mi></math>.</div>
@@ -171,7 +171,7 @@ jobs:
                       category = "Кинематика",
                       title = "Максимальная высота подъёма",
                       canUseDirect = false,
-                      mathMl = "<math><msub><mi>H</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi></mrow><mrow><mn>2</mn><mi>g</mi></mrow></mfrac></math>",
+                      mathMl = """<math><msub><mi>H</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi></mrow><mrow><mn>2</mn><mi>g</mi></mrow></mfrac></math>""",
                       legend = "H_max — высота верхней точки траектории над точкой броска",
                       derivationMathMl = """
                           <div><b>1.</b> Из формулы перемещения без времени по оси Y: <math><msubsup><mi>v</mi><mi>y</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>v</mi><mrow><mn>0</mn><mi>y</mi></mrow><mn>2</mn></msubsup><mo>=</mo><mo>−</mo><mn>2</mn><mi>g</mi><msub><mi>H</mi><mtext>max</mtext></msub></math>.</div>
@@ -186,7 +186,7 @@ jobs:
                       category = "Кинематика",
                       title = "Уравнение траектории в баллистике",
                       canUseDirect = false,
-                      mathMl = "<math><mi>y</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mi>x</mi><mi>tg</mi><mi>α</mi><mo>−</mo><mfrac><mrow><mi>g</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><msup><mi>cos</mi><mn>2</mn></msup><mi>α</mi></mrow></mfrac></math>",
+                      mathMl = """<math><mi>y</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mi>x</mi><mi>tg</mi><mi>α</mi><mo>−</mo><mfrac><mrow><mi>g</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><msup><mi>cos</mi><mn>2</mn></msup><mi>α</mi></mrow></mfrac></math>""",
                       legend = "Связь координаты y от x (парабола) без явного времени t",
                       derivationMathMl = """
                           <div><b>1.</b> Координаты от времени: <math><mi>x</mi><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>α</mi><mo>·</mo><mi>t</mi></math> и <math><mi>y</mi><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>α</mi><mo>·</mo><mi>t</mi><mo>−</mo><mfrac><mrow><mi>g</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></math>.</div>
@@ -201,7 +201,7 @@ jobs:
                       category = "Кинематика",
                       title = "Перемещение без времени и окружность",
                       canUseDirect = true,
-                      mathMl = "<math><msub><mi>S</mi><mi>x</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mi>x</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><msub><mi>a</mi><mi>x</mi></msub></mrow></mfrac><mspace width="1.2em"/><msub><mi>a</mi><mtext>ц</mtext></msub><mo>=</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mi>R</mi></mfrac><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><mi>R</mi></math>",
+                      mathMl = """<math><msub><mi>S</mi><mi>x</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mi>x</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><msub><mi>a</mi><mi>x</mi></msub></mrow></mfrac><mspace width="1.2em"/><msub><mi>a</mi><mtext>ц</mtext></msub><mo>=</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mi>R</mi></mfrac><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><mi>R</mi></math>""",
                       legend = "a_ц — центростремительное ускорение, ω = 2π/T — угловая скорость",
                       derivationMathMl = """
                           <div><b>Кодификатор:</b> обе формулы входят в базовый список ЕГЭ и применяются напрямую без вывода.</div>
@@ -217,7 +217,7 @@ jobs:
                       category = "Динамика",
                       title = "Второй закон Ньютона и сила трения",
                       canUseDirect = true,
-                      mathMl = "<math><mover><mi>F</mi><mo>→</mo></mover><mo>=</mo><mi>m</mi><mover><mi>a</mi><mo>→</mo></mover><mspace width="1.2em"/><msub><mi>F</mi><mtext>тр</mtext></msub><mo>=</mo><mi>μ</mi><mi>N</mi></math>",
+                      mathMl = """<math><mover><mi>F</mi><mo>→</mo></mover><mo>=</mo><mi>m</mi><mover><mi>a</mi><mo>→</mo></mover><mspace width="1.2em"/><msub><mi>F</mi><mtext>тр</mtext></msub><mo>=</mo><mi>μ</mi><mi>N</mi></math>""",
                       legend = "μ — коэффициент трения скольжения, N — сила нормальной реакции опоры",
                       derivationMathMl = """
                           <div><b>Важно на ЕГЭ:</b> сила трения покоя <math><msub><mi>F</mi><mtext>тр.пок</mtext></msub><mo>≤</mo><mi>μ</mi><mi>N</mi></math> находится только из равновесия сил, а не по формуле <math><mi>μ</mi><mi>N</mi></math>!</div>
@@ -231,7 +231,7 @@ jobs:
                       category = "Динамика",
                       title = "Первая космическая скорость",
                       canUseDirect = false,
-                      mathMl = "<math><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mfrac></msqrt><mo>=</mo><msqrt><mi>g</mi><mi>R</mi></msqrt></math>",
+                      mathMl = """<math><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mfrac></msqrt><mo>=</mo><msqrt><mi>g</mi><mi>R</mi></msqrt></math>""",
                       legend = "M — масса планеты, R — радиус планеты, h — высота орбиты над поверхностью",
                       derivationMathMl = """
                           <div><b>1.</b> По II закону Ньютона единственная сила — гравитация: <math><mi>G</mi><mfrac><mrow><mi>M</mi><mi>m</mi></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac><mo>=</mo><mi>m</mi><msub><mi>a</mi><mtext>ц</mtext></msub></math>.</div>
@@ -248,7 +248,7 @@ jobs:
                       category = "Статика и Гидростатика",
                       title = "Правило моментов и кинематическая связь блока",
                       canUseDirect = true,
-                      mathMl = "<math><msub><mi>M</mi><mn>1</mn></msub><mo>+</mo><msub><mi>M</mi><mn>2</mn></msub><mo>+</mo><mo>…</mo><mo>=</mo><mn>0</mn><mspace width="1.2em"/><msub><mi>a</mi><mtext>оси</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac></math>",
+                      mathMl = """<math><msub><mi>M</mi><mn>1</mn></msub><mo>+</mo><msub><mi>M</mi><mn>2</mn></msub><mo>+</mo><mo>…</mo><mo>=</mo><mn>0</mn><mspace width="1.2em"/><msub><mi>a</mi><mtext>оси</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac></math>""",
                       legend = "M = ±F·d (d — плечо силы), связь ускорений подвижного блока",
                       derivationMathMl = """
                           <div><b>Подвижный блок:</b></div>
@@ -263,7 +263,7 @@ jobs:
                       category = "Статика и Гидростатика",
                       title = "Гидростатическое давление и сила Архимеда",
                       canUseDirect = true,
-                      mathMl = "<math><mi>p</mi><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>ρ</mi><mi>g</mi><mi>h</mi><mspace width="1.2em"/><msub><mi>F</mi><mtext>А</mtext></msub><mo>=</mo><msub><mi>ρ</mi><mtext>ж</mtext></msub><mi>g</mi><msub><mi>V</mi><mtext>погр</mtext></msub></math>",
+                      mathMl = """<math><mi>p</mi><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>ρ</mi><mi>g</mi><mi>h</mi><mspace width="1.2em"/><msub><mi>F</mi><mtext>А</mtext></msub><mo>=</mo><msub><mi>ρ</mi><mtext>ж</mtext></msub><mi>g</mi><msub><mi>V</mi><mtext>погр</mtext></msub></math>""",
                       legend = "ρ_ж — плотность жидкости, V_погр — объём погружённой части тела",
                       derivationMathMl = """
                           <div><b>Условие плавания:</b> если тело плавает в равновесии, то <math><msub><mi>F</mi><mtext>А</mtext></msub><mo>=</mo><mi>m</mi><mi>g</mi><mo>⇒</mo><msub><mi>ρ</mi><mtext>ж</mtext></msub><msub><mi>V</mi><mtext>погр</mtext></msub><mo>=</mo><msub><mi>ρ</mi><mtext>тела</mtext></msub><mi>V</mi></math>.</div>
@@ -278,7 +278,7 @@ jobs:
                       category = "Законы сохранения",
                       title = "Импульс, энергия пружины и теорема об изменении E_к",
                       canUseDirect = true,
-                      mathMl = "<math><msub><mover><mi>p</mi><mo>→</mo></mover><mtext>до</mtext></msub><mo>=</mo><msub><mover><mi>p</mi><mo>→</mo></mover><mtext>после</mtext></msub><mspace width="1.2em"/><mi>Δ</mi><msub><mi>E</mi><mtext>к</mtext></msub><mo>=</mo><msub><mi>A</mi><mtext>всех сил</mtext></msub><mspace width="1.2em"/><msub><mi>E</mi><mtext>п</mtext></msub><mo>=</mo><mfrac><mrow><mi>k</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></math>",
+                      mathMl = """<math><msub><mover><mi>p</mi><mo>→</mo></mover><mtext>до</mtext></msub><mo>=</mo><msub><mover><mi>p</mi><mo>→</mo></mover><mtext>после</mtext></msub><mspace width="1.2em"/><mi>Δ</mi><msub><mi>E</mi><mtext>к</mtext></msub><mo>=</mo><msub><mi>A</mi><mtext>всех сил</mtext></msub><mspace width="1.2em"/><msub><mi>E</mi><mtext>п</mtext></msub><mo>=</mo><mfrac><mrow><mi>k</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></math>""",
                       legend = "ΔE_мех = A_неконсервативных сил (например, работы силы трения A_тр)",
                       derivationMathMl = """
                           <div><b>Ловушка в №26 на ЕГЭ:</b> при абсолютно неупругом ударе (слипании тел) работает <b>только ЗСИ</b>, механическая энергия не сохраняется — часть уходит в тепло <math><mi>Q</mi><mo>=</mo><msub><mi>E</mi><mtext>к.нач</mtext></msub><mo>−</mo><msub><mi>E</mi><mtext>к.кон</mtext></msub></math>.</div>
@@ -293,7 +293,7 @@ jobs:
                       category = "МКТ и Термодинамика",
                       title = "Менделеев–Клапейрон и основное уравнение МКТ",
                       canUseDirect = true,
-                      mathMl = "<math><mi>p</mi><mi>V</mi><mo>=</mo><mfrac><mi>m</mi><mi>M</mi></mfrac><mi>R</mi><mi>T</mi><mspace width="1.2em"/><mi>p</mi><mo>=</mo><mi>n</mi><mi>k</mi><mi>T</mi><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>n</mi><msub><mover><mi>E</mi><mo>¯</mo></mover><mtext>к</mtext></msub></math>",
+                      mathMl = """<math><mi>p</mi><mi>V</mi><mo>=</mo><mfrac><mi>m</mi><mi>M</mi></mfrac><mi>R</mi><mi>T</mi><mspace width="1.2em"/><mi>p</mi><mo>=</mo><mi>n</mi><mi>k</mi><mi>T</mi><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>n</mi><msub><mover><mi>E</mi><mo>¯</mo></mover><mtext>к</mtext></msub></math>""",
                       legend = "T = t°C + 273 [К], n = N/V — концентрация молекул, E_к = (3/2)kT",
                       derivationMathMl = """
                           <div><b>Вывод связи давления и плотности:</b> из <math><mi>p</mi><mi>V</mi><mo>=</mo><mfrac><mi>m</mi><mi>M</mi></mfrac><mi>R</mi><mi>T</mi></math> делим на <math><mi>V</mi></math> и получаем <math><mi>p</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>R</mi><mi>T</mi></mrow><mi>M</mi></mfrac></math> (на ЕГЭ лучше выводить в 1 строчку из Менделеева–Клапейрона).</div>
@@ -306,7 +306,7 @@ jobs:
                       category = "МКТ и Термодинамика",
                       title = "I закон термодинамики и КПД цикла",
                       canUseDirect = true,
-                      mathMl = "<math><mi>Q</mi><mo>=</mo><mi>Δ</mi><mi>U</mi><mo>+</mo><mi>A</mi><mspace width="1.2em"/><mi>Δ</mi><mi>U</mi><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi><mspace width="1.2em"/><mi>η</mi><mo>=</mo><mfrac><mrow><msub><mi>Q</mi><mtext>н</mtext></msub><mo>−</mo><mo>|</mo><msub><mi>Q</mi><mtext>х</mtext></msub><mo>|</mo></mrow><msub><mi>Q</mi><mtext>н</mtext></msub></mfrac></math>",
+                      mathMl = """<math><mi>Q</mi><mo>=</mo><mi>Δ</mi><mi>U</mi><mo>+</mo><mi>A</mi><mspace width="1.2em"/><mi>Δ</mi><mi>U</mi><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi><mspace width="1.2em"/><mi>η</mi><mo>=</mo><mfrac><mrow><msub><mi>Q</mi><mtext>н</mtext></msub><mo>−</mo><mo>|</mo><msub><mi>Q</mi><mtext>х</mtext></msub><mo>|</mo></mrow><msub><mi>Q</mi><mtext>н</mtext></msub></mfrac></math>""",
                       legend = "ΔU = (3/2)νRΔT — только для одноатомного газа; η_Карно = 1 − T_х / T_н",
                       derivationMathMl = """
                           <div><b>Изобарный процесс (p = const):</b> <math><mi>A</mi><mo>=</mo><mi>p</mi><mi>Δ</mi><mi>V</mi><mo>=</mo><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi></math>, тогда <math><mi>Q</mi><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi><mo>+</mo><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi><mo>=</mo><mfrac><mn>5</mn><mn>2</mn></mfrac><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi></math>.</div>
@@ -322,7 +322,7 @@ jobs:
                       category = "Электродинамика",
                       title = "Конденсатор и энергия электрического поля",
                       canUseDirect = true,
-                      mathMl = "<math><mi>C</mi><mo>=</mo><mfrac><mi>q</mi><mi>U</mi></mfrac><mo>=</mo><mfrac><mrow><mi>ε</mi><msub><mi>ε</mi><mn>0</mn></msub><mi>S</mi></mrow><mi>d</mi></mfrac><mspace width="1.2em"/><msub><mi>W</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mi>C</mi><msup><mi>U</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mo>=</mo><mfrac><msup><mi>q</mi><mn>2</mn></msup><mrow><mn>2</mn><mi>C</mi></mrow></mfrac></math>",
+                      mathMl = """<math><mi>C</mi><mo>=</mo><mfrac><mi>q</mi><mi>U</mi></mfrac><mo>=</mo><mfrac><mrow><mi>ε</mi><msub><mi>ε</mi><mn>0</mn></msub><mi>S</mi></mrow><mi>d</mi></mfrac><mspace width="1.2em"/><msub><mi>W</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mi>C</mi><msup><mi>U</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mo>=</mo><mfrac><msup><mi>q</mi><mn>2</mn></msup><mrow><mn>2</mn><mi>C</mi></mrow></mfrac></math>""",
                       legend = "ε — диэлектрическая проницаемость, S — площадь пластин, d — расстояние",
                       derivationMathMl = """
                           <div><b>Правило для задач с раздвиганием пластин:</b></div>
@@ -337,7 +337,7 @@ jobs:
                       category = "Электродинамика",
                       title = "Закон Ома для полной цепи и мощность",
                       canUseDirect = true,
-                      mathMl = "<math><mi>I</mi><mo>=</mo><mfrac><mi>ℰ</mi><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow></mfrac><mspace width="1.2em"/><msub><mi>P</mi><mi>R</mi></msub><mo>=</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi><mo>=</mo><mfrac><msubsup><mi>U</mi><mi>R</mi><mn>2</mn></msubsup><mi>R</mi></mfrac></math>",
+                      mathMl = """<math><mi>I</mi><mo>=</mo><mfrac><mi>ℰ</mi><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow></mfrac><mspace width="1.2em"/><msub><mi>P</mi><mi>R</mi></msub><mo>=</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi><mo>=</mo><mfrac><msubsup><mi>U</mi><mi>R</mi><mn>2</mn></msubsup><mi>R</mi></mfrac></math>""",
                       legend = "ℰ — ЭДС источника, r — внутреннее сопротивление, I_кз = ℰ/r",
                       derivationMathMl = """
                           <div><b>Максимум полезной мощности:</b> мощность во внешней цепи <math><msub><mi>P</mi><mi>R</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mi>ℰ</mi><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mi>R</mi></math> достигает максимума при равенстве сопротивлений <math><mi>R</mi><mo>=</mo><mi>r</mi></math> и равна <math><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><msup><mi>ℰ</mi><mn>2</mn></msup><mrow><mn>4</mn><mi>r</mi></mrow></mfrac></math> (на ЕГЭ выводится через производную <math><mi>P</mi><mo>'</mo><mo>(</mo><mi>R</mi><mo>)</mo><mo>=</mo><mn>0</mn></math>).</div>
@@ -350,7 +350,7 @@ jobs:
                       category = "Электродинамика",
                       title = "Сила Ампера, Лоренца и формула Томсона",
                       canUseDirect = true,
-                      mathMl = "<math><msub><mi>F</mi><mtext>А</mtext></msub><mo>=</mo><mi>I</mi><mi>B</mi><mi>l</mi><mi>sin</mi><mi>α</mi><mspace width="1.2em"/><msub><mi>F</mi><mtext>Л</mtext></msub><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mi>sin</mi><mi>α</mi><mspace width="1.2em"/><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mi>L</mi><mi>C</mi></msqrt></math>",
+                      mathMl = """<math><msub><mi>F</mi><mtext>А</mtext></msub><mo>=</mo><mi>I</mi><mi>B</mi><mi>l</mi><mi>sin</mi><mi>α</mi><mspace width="1.2em"/><msub><mi>F</mi><mtext>Л</mtext></msub><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mi>sin</mi><mi>α</mi><mspace width="1.2em"/><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mi>L</mi><mi>C</mi></msqrt></math>""",
                       legend = "Радиус окружности заряда в магнитном поле: R = mv / (qB)",
                       derivationMathMl = """
                           <div><b>Вывод радиуса орбиты частицы в поле B:</b> по II закону Ньютона <math><mi>q</mi><mi>v</mi><mi>B</mi><mo>=</mo><mi>m</mi><mfrac><msup><mi>v</mi><mn>2</mn></msup><mi>R</mi></mfrac><mo>⇒</mo><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math> (обязательно писать эти 2 строчки в части 2!).</div>
@@ -365,7 +365,7 @@ jobs:
                       category = "Оптика и Кванты",
                       title = "Тонкая линза, решётка и уравнение фотоэффекта",
                       canUseDirect = true,
-                      mathMl = "<math><mo>±</mo><mfrac><mn>1</mn><mi>F</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><mo>±</mo><mfrac><mn>1</mn><mi>f</mi></mfrac><mspace width="1.2em"/><mi>d</mi><mi>sin</mi><mi>φ</mi><mo>=</mo><mi>k</mi><mi>λ</mi><mspace width="1.2em"/><mi>h</mi><mi>ν</mi><mo>=</mo><msub><mi>A</mi><mtext>вых</mtext></msub><mo>+</mo><mi>e</mi><msub><mi>U</mi><mtext>з</mtext></msub></math>",
+                      mathMl = """<math><mo>±</mo><mfrac><mn>1</mn><mi>F</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><mo>±</mo><mfrac><mn>1</mn><mi>f</mi></mfrac><mspace width="1.2em"/><mi>d</mi><mi>sin</mi><mi>φ</mi><mo>=</mo><mi>k</mi><mi>λ</mi><mspace width="1.2em"/><mi>h</mi><mi>ν</mi><mo>=</mo><msub><mi>A</mi><mtext>вых</mtext></msub><mo>+</mo><mi>e</mi><msub><mi>U</mi><mtext>з</mtext></msub></math>""",
                       legend = "Г = f/d — увеличение линзы, U_з — запирающее напряжение, A_вых = hν_кр",
                       derivationMathMl = """
                           <div><b>Знаки в формуле тонкой линзы:</b></div>
@@ -382,7 +382,7 @@ jobs:
                       category = "Тригонометрия",
                       title = "Двойной угол (все 3 формы косинуса)",
                       canUseDirect = true,
-                      mathMl = "<math><mi>sin</mi><mn>2</mn><mi>α</mi><mo>=</mo><mn>2</mn><mi>sin</mi><mi>α</mi><mi>cos</mi><mi>α</mi><mspace width="1.2em"/><mi>cos</mi><mn>2</mn><mi>α</mi><mo>=</mo><msup><mi>cos</mi><mn>2</mn></msup><mi>α</mi><mo>−</mo><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi><mo>=</mo><mn>2</mn><msup><mi>cos</mi><mn>2</mn></msup><mi>α</mi><mo>−</mo><mn>1</mn><mo>=</mo><mn>1</mn><mo>−</mo><mn>2</mn><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi></math>",
+                      mathMl = """<math><mi>sin</mi><mn>2</mn><mi>α</mi><mo>=</mo><mn>2</mn><mi>sin</mi><mi>α</mi><mi>cos</mi><mi>α</mi><mspace width="1.2em"/><mi>cos</mi><mn>2</mn><mi>α</mi><mo>=</mo><msup><mi>cos</mi><mn>2</mn></msup><mi>α</mi><mo>−</mo><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi><mo>=</mo><mn>2</mn><msup><mi>cos</mi><mn>2</mn></msup><mi>α</mi><mo>−</mo><mn>1</mn><mo>=</mo><mn>1</mn><mo>−</mo><mn>2</mn><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi></math>""",
                       legend = "Главные рабочие формулы для задания №13 (уравнения)",
                       derivationMathMl = """
                           <div><b>Понижение степени (половинный угол):</b></div>
@@ -396,7 +396,7 @@ jobs:
                       category = "Тригонометрия",
                       title = "Сумма и разность углов / произведение",
                       canUseDirect = true,
-                      mathMl = "<math><mi>sin</mi><mo>(</mo><mi>α</mi><mo>±</mo><mi>β</mi><mo>)</mo><mo>=</mo><mi>sin</mi><mi>α</mi><mi>cos</mi><mi>β</mi><mo>±</mo><mi>cos</mi><mi>α</mi><mi>sin</mi><mi>β</mi><mspace width="1.2em"/><mi>cos</mi><mo>(</mo><mi>α</mi><mo>±</mo><mi>β</mi><mo>)</mo><mo>=</mo><mi>cos</mi><mi>α</mi><mi>cos</mi><mi>β</mi><mo>∓</mo><mi>sin</mi><mi>α</mi><mi>sin</mi><mi>β</mi></math>",
+                      mathMl = """<math><mi>sin</mi><mo>(</mo><mi>α</mi><mo>±</mo><mi>β</mi><mo>)</mo><mo>=</mo><mi>sin</mi><mi>α</mi><mi>cos</mi><mi>β</mi><mo>±</mo><mi>cos</mi><mi>α</mi><mi>sin</mi><mi>β</mi><mspace width="1.2em"/><mi>cos</mi><mo>(</mo><mi>α</mi><mo>±</mo><mi>β</mi><mo>)</mo><mo>=</mo><mi>cos</mi><mi>α</mi><mi>cos</mi><mi>β</mi><mo>∓</mo><mi>sin</mi><mi>α</mi><mi>sin</mi><mi>β</mi></math>""",
                       legend = "В косинусе суммы/разности знак внутри раскрывается наоборот",
                       derivationMathMl = """
                           <div><b>Сумма синусов и косинусов:</b></div>
@@ -413,7 +413,7 @@ jobs:
                       category = "Алгебра",
                       title = "Свойства логарифмов и рационализация",
                       canUseDirect = true,
-                      mathMl = "<math><msub><mi>log</mi><mi>a</mi></msub><mi>b</mi><mo>=</mo><mfrac><mrow><msub><mi>log</mi><mi>c</mi></msub><mi>b</mi></mrow><mrow><msub><mi>log</mi><mi>c</mi></msub><mi>a</mi></mrow></mfrac><mspace width="1.2em"/><msub><mi>log</mi><msup><mi>a</mi><mi>k</mi></msup></msub><msup><mi>b</mi><mi>n</mi></msup><mo>=</mo><mfrac><mi>n</mi><mi>k</mi></mfrac><msub><mi>log</mi><mi>a</mi></msub><mo>|</mo><mi>b</mi><mo>|</mo></math>",
+                      mathMl = """<math><msub><mi>log</mi><mi>a</mi></msub><mi>b</mi><mo>=</mo><mfrac><mrow><msub><mi>log</mi><mi>c</mi></msub><mi>b</mi></mrow><mrow><msub><mi>log</mi><mi>c</mi></msub><mi>a</mi></mrow></mfrac><mspace width="1.2em"/><msub><mi>log</mi><msup><mi>a</mi><mi>k</mi></msup></msub><msup><mi>b</mi><mi>n</mi></msup><mo>=</mo><mfrac><mi>n</mi><mi>k</mi></mfrac><msub><mi>log</mi><mi>a</mi></msub><mo>|</mo><mi>b</mi><mo>|</mo></math>""",
                       legend = "ОДЗ: основание a > 0, a ≠ 1; аргумент b > 0 (при чётной степени ставим модуль!)",
                       derivationMathMl = """
                           <div><b>Метод рационализации для №15 (неравенства):</b></div>
@@ -427,7 +427,7 @@ jobs:
                       category = "Производная",
                       title = "Таблица производных и правила дифференцирования",
                       canUseDirect = true,
-                      mathMl = "<math><mo>(</mo><mi>u</mi><mi>v</mi><mo>)</mo><mo>'</mo><mo>=</mo><mi>u</mi><mo>'</mo><mi>v</mi><mo>+</mo><mi>u</mi><mi>v</mi><mo>'</mo><mspace width="1.2em"/><msup><mrow><mo>(</mo><mfrac><mi>u</mi><mi>v</mi></mfrac><mo>)</mo></mrow><mo>'</mo></msup><mo>=</mo><mfrac><mrow><mi>u</mi><mo>'</mo><mi>v</mi><mo>−</mo><mi>u</mi><mi>v</mi><mo>'</mo></mrow><msup><mi>v</mi><mn>2</mn></msup></mfrac><mspace width="1.2em"/><mo>(</mo><mi>ln</mi><mi>x</mi><mo>)</mo><mo>'</mo><mo>=</mo><mfrac><mn>1</mn><mi>x</mi></mfrac></math>",
+                      mathMl = """<math><mo>(</mo><mi>u</mi><mi>v</mi><mo>)</mo><mo>'</mo><mo>=</mo><mi>u</mi><mo>'</mo><mi>v</mi><mo>+</mo><mi>u</mi><mi>v</mi><mo>'</mo><mspace width="1.2em"/><msup><mrow><mo>(</mo><mfrac><mi>u</mi><mi>v</mi></mfrac><mo>)</mo></mrow><mo>'</mo></msup><mo>=</mo><mfrac><mrow><mi>u</mi><mo>'</mo><mi>v</mi><mo>−</mo><mi>u</mi><mi>v</mi><mo>'</mo></mrow><msup><mi>v</mi><mn>2</mn></msup></mfrac><mspace width="1.2em"/><mo>(</mo><mi>ln</mi><mi>x</mi><mo>)</mo><mo>'</mo><mo>=</mo><mfrac><mn>1</mn><mi>x</mi></mfrac></math>""",
                       legend = "Касательная: k = f'(x₀) = tg α; (e^x)' = e^x; (a^x)' = a^x · ln a",
                       derivationMathMl = """
                           <div><b>Сложная функция:</b> <math><mo>(</mo><mi>f</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>)</mo><mo>'</mo><mo>=</mo><mi>f</mi><mo>'</mo><mo>(</mo><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>·</mo><mi>g</mi><mo>'</mo><mo>(</mo><mi>x</mi><mo>)</mo></math>.</div>
@@ -443,7 +443,7 @@ jobs:
                       category = "Планиметрия",
                       title = "Теорема синусов, косинусов и площади треугольника",
                       canUseDirect = true,
-                      mathMl = "<math><mfrac><mi>a</mi><mrow><mi>sin</mi><mi>α</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mi>R</mi><mspace width="1.2em"/><msup><mi>c</mi><mn>2</mn></msup><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>a</mi><mi>b</mi><mi>cos</mi><mi>γ</mi><mspace width="1.2em"/><mi>S</mi><mo>=</mo><mi>p</mi><mi>r</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow><mrow><mn>4</mn><mi>R</mi></mrow></mfrac></math>",
+                      mathMl = """<math><mfrac><mi>a</mi><mrow><mi>sin</mi><mi>α</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mi>R</mi><mspace width="1.2em"/><msup><mi>c</mi><mn>2</mn></msup><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>a</mi><mi>b</mi><mi>cos</mi><mi>γ</mi><mspace width="1.2em"/><mi>S</mi><mo>=</mo><mi>p</mi><mi>r</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow><mrow><mn>4</mn><mi>R</mi></mrow></mfrac></math>""",
                       legend = "R — радиус описанной окружности, r — вписанной, p — полупериметр",
                       derivationMathMl = """
                           <div><b>Полезные факты для №17 (планиметрия):</b></div>
@@ -458,7 +458,7 @@ jobs:
                       category = "Стереометрия",
                       title = "Объёмы фигур и метод координат (угол и расстояние)",
                       canUseDirect = true,
-                      mathMl = "<math><msub><mi>V</mi><mtext>пир</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><msub><mi>S</mi><mtext>осн</mtext></msub><mi>h</mi><mspace width="1.2em"/><msub><mi>V</mi><mtext>шар</mtext></msub><mo>=</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup><mspace width="1.2em"/><mi>ρ</mi><mo>(</mo><mi>M</mi><mo>,</mo><mi>α</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mo>|</mo><mi>A</mi><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>B</mi><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mi>C</mi><msub><mi>z</mi><mn>0</mn></msub><mo>+</mo><mi>D</mi><mo>|</mo></mrow><msqrt><msup><mi>A</mi><mn>2</mn></msup><mo>+</mo><msup><mi>B</mi><mn>2</mn></msup><mo>+</mo><msup><mi>C</mi><mn>2</mn></msup></msqrt></mfrac></math>",
+                      mathMl = """<math><msub><mi>V</mi><mtext>пир</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><msub><mi>S</mi><mtext>осн</mtext></msub><mi>h</mi><mspace width="1.2em"/><msub><mi>V</mi><mtext>шар</mtext></msub><mo>=</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup><mspace width="1.2em"/><mi>ρ</mi><mo>(</mo><mi>M</mi><mo>,</mo><mi>α</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mo>|</mo><mi>A</mi><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>B</mi><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mi>C</mi><msub><mi>z</mi><mn>0</mn></msub><mo>+</mo><mi>D</mi><mo>|</mo></mrow><msqrt><msup><mi>A</mi><mn>2</mn></msup><mo>+</mo><msup><mi>B</mi><mn>2</mn></msup><mo>+</mo><msup><mi>C</mi><mn>2</mn></msup></msqrt></mfrac></math>""",
                       legend = "Уравнение плоскости Ax + By + Cz + D = 0, вектор нормали n = (A; B; C)",
                       derivationMathMl = """
                           <div><b>Угол φ между прямой (вектор s) и плоскостью (нормаль n):</b></div>
@@ -483,10 +483,8 @@ jobs:
           import android.text.TextWatcher
           import android.view.Gravity
           import android.view.HapticFeedbackConstants
-          import android.view.View
           import android.webkit.WebView
           import android.widget.EditText
-          import android.widget.FrameLayout
           import android.widget.HorizontalScrollView
           import android.widget.LinearLayout
           import android.widget.ScrollView
@@ -494,7 +492,7 @@ jobs:
 
           class MainActivity : Activity() {
 
-              private var currentSubject = "physics" // "physics" | "math"
+              private var currentSubject = "physics"
               private var currentCategory = "ВСЕ"
               private var searchQuery = ""
               private val expandedIds = mutableSetOf<String>()
@@ -514,7 +512,6 @@ jobs:
                       setPadding(42, 54, 42, 0)
                   }
 
-                  // Верхняя панель: заголовок + кнопка КОНСТАНТЫ
                   val topBar = LinearLayout(this).apply {
                       orientation = LinearLayout.HORIZONTAL
                       gravity = Gravity.CENTER_VERTICAL
@@ -541,7 +538,6 @@ jobs:
                   topBar.addView(btnConst)
                   root.addView(topBar)
 
-                  // Сегментный переключатель: ФИЗИКА / ПРОФМАТ
                   val subjRow = LinearLayout(this).apply {
                       orientation = LinearLayout.HORIZONTAL
                       setPadding(0, 22, 0, 14)
@@ -580,7 +576,6 @@ jobs:
                   subjRow.addView(btnMath, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = 14 })
                   root.addView(subjRow)
 
-                  // Поле умного поиска
                   val searchBox = EditText(this).apply {
                       hint = "Поиск: баллистика, дальность, синус, блок..."
                       setHintTextColor(Color.parseColor("#5B616E"))
@@ -600,7 +595,6 @@ jobs:
                   }
                   root.addView(searchBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-                  // Горизонтальная лента разделов
                   val catScroll = HorizontalScrollView(this).apply {
                       isHorizontalScrollBarEnabled = false
                       setPadding(0, 16, 0, 12)
@@ -617,7 +611,6 @@ jobs:
                   }
                   root.addView(tvCounter)
 
-                  // Скролл с карточками формул
                   val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
                   cardsContainer = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
@@ -684,7 +677,6 @@ jobs:
 
               private fun renderList() {
                   cardsContainer.removeAllViews()
-                  val accent = accentHex()
 
                   val filtered = FormulaRepository.allFormulas.filter { item ->
                       val matchSubj = if (searchQuery.isNotEmpty()) true else (item.subject == currentSubject)
@@ -723,7 +715,6 @@ jobs:
                           bottomMargin = 16
                       }
 
-                      // Верхняя строка: категория + бейдж кодификатора + звёздочка
                       val header = LinearLayout(this).apply {
                           orientation = LinearLayout.HORIZONTAL
                           gravity = Gravity.CENTER_VERTICAL
@@ -763,7 +754,6 @@ jobs:
                       header.addView(btnStar)
                       card.addView(header)
 
-                      // Название формулы
                       val tvName = TextView(this).apply {
                           text = item.title
                           setTextColor(Color.parseColor("#ECEEF2"))
@@ -773,7 +763,6 @@ jobs:
                       }
                       card.addView(tvName)
 
-                      // Типографская отрисовка формулы через MathML
                       val formulaWeb = WebView(this).apply {
                           setBackgroundColor(Color.TRANSPARENT)
                           isVerticalScrollBarEnabled = false
@@ -789,7 +778,6 @@ jobs:
                       }
                       card.addView(formulaWeb, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-                      // Разворачиваемый блок: расшифровка + пошаговый вывод
                       if (isExpanded) {
                           val tvLeg = TextView(this).apply {
                               text = item.legend
