@@ -14,6 +14,7 @@ jobs:
       - name: Generate project structure
         run: |
           mkdir -p app/src/main/java/com/sava/egeformulas
+          mkdir -p app/src/main/res/drawable
 
           cat << 'EOF' > gradle.properties
           android.useAndroidX=true
@@ -58,8 +59,8 @@ jobs:
                   applicationId = "com.sava.egeformulas"
                   minSdk = 26
                   targetSdk = 34
-                  versionCode = 2
-                  versionName = "2.0"
+                  versionCode = 3
+                  versionName = "3.0"
               }
               compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_17
@@ -74,11 +75,40 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#0C0D0F"
+                  android:pathData="M0,0h108v108h-108z" />
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#2A2F3B"
+                  android:strokeWidth="1.5"
+                  android:pathData="M24,18 L84,18 Q90,18 90,24 L90,84 Q90,90 84,90 L24,90 Q18,90 18,84 L18,24 Q18,18 24,18 Z" />
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="4.2"
+                  android:strokeLineCap="round"
+                  android:pathData="M61,32 C56,30 53,33 52,41 L48,67 C47,75 44,78 39,76" />
+              <path
+                  android:fillColor="#E88CA8"
+                  android:pathData="M67,69 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+          </vector>
+          EOF
+
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <application
                   android:allowBackup="true"
+                  android:icon="@drawable/ic_launcher"
+                  android:roundIcon="@drawable/ic_launcher"
                   android:label="ЕГЭ Формулы"
                   android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
                   <activity
@@ -180,8 +210,9 @@ jobs:
                       """.trimIndent(),
                       legend = "v_x — проекция конечной скорости, v_0x — начальной, a_x — проекция ускорения, S_x — перемещение",
                       derivationMathMl = """
-                          <div><b>Кодификатор:</b> все 4 уравнения применяются напрямую без вывода.</div>
-                          <div>Путь за n-ю секунду при <math><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></math>: <math><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mfrac><mi>a</mi><mn>2</mn></mfrac><mo>(</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></math> (на ЕГЭ лучше вычитать <math><mi>S</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>−</mo><mi>S</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></math>).</div>
+                          <div><b>Вывод формулы перемещения без времени:</b></div>
+                          <div><b>1.</b> Из <math><msub><mi>v</mi><mi>x</mi></msub><mo>=</mo><msub><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow></msub><mo>+</mo><msub><mi>a</mi><mi>x</mi></msub><mi>t</mi></math> выражаем <math><mi>t</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>x</mi></msub><mo>−</mo><msub><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow></msub></mrow><msub><mi>a</mi><mi>x</mi></msub></mfrac></math>.</div>
+                          <div><b>2.</b> Подставляем в <math><msub><mi>S</mi><mi>x</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow></msub><mo>+</mo><msub><mi>v</mi><mi>x</mi></msub></mrow><mn>2</mn></mfrac><mi>t</mi></math> и сворачиваем разность квадратов: <math><msub><mi>S</mi><mi>x</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mi>x</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><msub><mi>a</mi><mi>x</mi></msub></mrow></mfrac></math>.</div>
                       """.trimIndent(),
                       tags = "кинематика равноускоренное скорость ускорение перемещение без времени путь"
                   ),
@@ -199,12 +230,13 @@ jobs:
                       """.trimIndent(),
                       legend = "v₀ — начальная скорость, α — угол броска к горизонту (L и t_пол — только при приземлении на высоте броска)",
                       derivationMathMl = """
-                          <div><b>Обязательный вывод на ЕГЭ:</b></div>
-                          <div><b>1.</b> <math><msub><mi>v</mi><mi>x</mi></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>α</mi></math>, <math><msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>α</mi><mo>−</mo><mi>g</mi><mi>t</mi></math>.</div>
-                          <div><b>2.</b> В верхней точке <math><msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><mn>0</mn><mo>⇒</mo><msub><mi>t</mi><mtext>под</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>α</mi></mrow><mi>g</mi></mfrac></math>.</div>
-                          <div><b>3.</b> Подставляем <math><mi>t</mi><mo>=</mo><mfrac><mi>x</mi><mrow><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>α</mi></mrow></mfrac></math> в <math><mi>y</mi><mo>(</mo><mi>t</mi><mo>)</mo></math> → получаем уравнение траектории.</div>
+                          <div><b>Обязательный вывод на ЕГЭ (всё пишется с нуля):</b></div>
+                          <div><b>1.</b> Оси X (вправо) и Y (вверх): <math><msub><mi>v</mi><mi>x</mi></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>α</mi></math>, <math><msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>α</mi><mo>−</mo><mi>g</mi><mi>t</mi></math>.</div>
+                          <div><b>2.</b> В верхней точке <math><msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><mn>0</mn><mo>⇒</mo><msub><mi>t</mi><mtext>под</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>α</mi></mrow><mi>g</mi></mfrac></math>, <math><msub><mi>t</mi><mtext>пол</mtext></msub><mo>=</mo><mn>2</mn><msub><mi>t</mi><mtext>под</mtext></msub></math>.</div>
+                          <div><b>3.</b> <math><mi>L</mi><mo>=</mo><msub><mi>v</mi><mi>x</mi></msub><msub><mi>t</mi><mtext>пол</mtext></msub><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mo>·</mo><mn>2</mn><mi>sin</mi><mi>α</mi><mi>cos</mi><mi>α</mi></mrow><mi>g</mi></mfrac><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mi>sin</mi><mn>2</mn><mi>α</mi></mrow><mi>g</mi></mfrac></math>.</div>
+                          <div><b>4.</b> Из <math><mi>x</mi><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>α</mi><mo>·</mo><mi>t</mi></math> выражаем <math><mi>t</mi><mo>=</mo><mfrac><mi>x</mi><mrow><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>α</mi></mrow></mfrac></math> и подставляем в <math><mi>y</mi><mo>(</mo><mi>t</mi><mo>)</mo></math> → получаем <math><mi>y</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>.</div>
                       """.trimIndent(),
-                      tags = "баллистика бросок под углом дальность полета высота траектория парабола"
+                      tags = "баллистика бросок под углом дальность полета высота траектория парабола вывод"
                   ),
                   FormulaItem(
                       id = "phys_kin_3",
@@ -220,7 +252,7 @@ jobs:
                       """.trimIndent(),
                       legend = "a_ц — центростремительное ускорение, ω — угловая скорость [рад/с], T — период, ν — частота",
                       derivationMathMl = """
-                          <div><b>Полное ускорение</b> при неравномерном движении по окружности: <math><mi>a</mi><mo>=</mo><msqrt><msubsup><mi>a</mi><mtext>ц</mtext><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>a</mi><mi>τ</mi><mn>2</mn></msubsup></msqrt></math>, где <math><msub><mi>a</mi><mi>τ</mi></msub></math> — тангенциальное ускорение.</div>
+                          <div><b>Связь линейной и угловой скорости:</b> за один полный оборот (<math><mi>t</mi><mo>=</mo><mi>T</mi></math>) точка проходит длину окружности <math><mn>2</mn><mi>π</mi><mi>R</mi></math>, откуда <math><mi>v</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>R</mi></mrow><mi>T</mi></mfrac><mo>=</mo><mi>ω</mi><mi>R</mi></math>.</div>
                       """.trimIndent(),
                       tags = "окружность центростремительное угловая скорость период частота сложение скоростей"
                   ),
@@ -240,30 +272,31 @@ jobs:
                       """.trimIndent(),
                       legend = "μ — коэффициент трения скольжения, N — реакция опоры, k — жёсткость пружины",
                       derivationMathMl = """
-                          <div><b>Правило жёсткости при соединении пружин:</b></div>
-                          <div>• Параллельное: <math><msub><mi>k</mi><mtext>общ</mtext></msub><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><msub><mi>k</mi><mn>2</mn></msub></math>.</div>
-                          <div>• Последовательное: <math><mfrac><mn>1</mn><msub><mi>k</mi><mtext>общ</mtext></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><msub><mi>k</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>k</mi><mn>2</mn></msub></mfrac></math>.</div>
+                          <div><b>Вывод жёсткости при последовательном соединении пружин:</b></div>
+                          <div>При растяжении на них действует одна и та же сила <math><mi>F</mi></math>, а общее удлинение <math><mi>Δ</mi><mi>x</mi><mo>=</mo><mi>Δ</mi><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>Δ</mi><msub><mi>x</mi><mn>2</mn></msub></math>. Делим на <math><mi>F</mi></math>: <math><mfrac><mn>1</mn><msub><mi>k</mi><mtext>общ</mtext></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><msub><mi>k</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>k</mi><mn>2</mn></msub></mfrac></math>.</div>
                       """.trimIndent(),
-                      tags = "динамика ньютон сила трения гука упругость пружина жесткость"
+                      tags = "динамика ньютон сила трения гука упругость пружина жесткость вывод"
                   ),
                   FormulaItem(
                       id = "phys_dyn_2",
                       subject = "physics",
                       category = "Динамика",
-                      title = "Всемирное тяготение и космические скорости",
+                      title = "Всемирное тяготение, космическая скорость и период спутника",
                       canUseDirect = false,
                       mathMl = """
                           <div class="f-row"><math><mi>F</mi><mo>=</mo><mi>G</mi><mfrac><mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mi>m</mi><mn>2</mn></msub></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac></math></div>
-                          <div class="f-row"><math><mi>g</mi><mo>=</mo><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><msup><mrow><mo>(</mo><mi>R</mi><mo>+</mo><mi>h</mi><mo>)</mo></mrow><mn>2</mn></msup></mfrac></math></div>
+                          <div class="f-row"><math><mi>g</mi><mo>(</mo><mi>h</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><msup><mrow><mo>(</mo><mi>R</mi><mo>+</mo><mi>h</mi><mo>)</mo></mrow><mn>2</mn></msup></mfrac></math></div>
                           <div class="f-row"><math><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mfrac></msqrt><mo>=</mo><msqrt><mi>g</mi><mi>R</mi></msqrt></math></div>
+                          <div class="f-row"><math><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><msup><mrow><mo>(</mo><mi>R</mi><mo>+</mo><mi>h</mi><mo>)</mo></mrow><mn>3</mn></msup><mrow><mi>G</mi><mi>M</mi></mrow></mfrac></msqrt></math></div>
                       """.trimIndent(),
-                      legend = "Закон всемирного тяготения можно сразу, а g(h) и первую космическую v₁ обязательно выводить!",
+                      legend = "Закон всемирного тяготения можно сразу, а g(h), скорость v₁ и период T спутника обязательно выводить!",
                       derivationMathMl = """
-                          <div><b>1.</b> <math><mi>G</mi><mfrac><mrow><mi>M</mi><mi>m</mi></mrow><msup><mrow><mo>(</mo><mi>R</mi><mo>+</mo><mi>h</mi><mo>)</mo></mrow><mn>2</mn></msup></mfrac><mo>=</mo><mi>m</mi><mfrac><msup><mi>v</mi><mn>2</mn></msup><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mfrac></math>.</div>
-                          <div><b>2.</b> Сокращаем <math><mi>m</mi></math> и <math><mo>(</mo><mi>R</mi><mo>+</mo><mi>h</mi><mo>)</mo></math> → получаем <math><mi>v</mi><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mfrac></msqrt></math>.</div>
-                          <div><b>3.</b> Для <math><mi>h</mi><mo>=</mo><mn>0</mn></math>: <math><mi>G</mi><mi>M</mi><mo>=</mo><mi>g</mi><msup><mi>R</mi><mn>2</mn></msup><mo>⇒</mo><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msqrt><mi>g</mi><mi>R</mi></msqrt></math>.</div>
+                          <div><b>Обязательный вывод на ЕГЭ:</b></div>
+                          <div><b>1.</b> <math><mi>G</mi><mfrac><mrow><mi>M</mi><mi>m</mi></mrow><msup><mrow><mo>(</mo><mi>R</mi><mo>+</mo><mi>h</mi><mo>)</mo></mrow><mn>2</mn></msup></mfrac><mo>=</mo><mi>m</mi><mfrac><msup><mi>v</mi><mn>2</mn></msup><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mfrac><mo>⇒</mo><mi>v</mi><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mfrac></msqrt></math>.</div>
+                          <div><b>2.</b> У поверхности (<math><mi>h</mi><mo>=</mo><mn>0</mn></math>): <math><mi>m</mi><mi>g</mi><mo>=</mo><mi>G</mi><mfrac><mrow><mi>M</mi><mi>m</mi></mrow><msup><mi>R</mi><mn>2</mn></msup></mfrac><mo>⇒</mo><mi>G</mi><mi>M</mi><mo>=</mo><mi>g</mi><msup><mi>R</mi><mn>2</mn></msup><mo>⇒</mo><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msqrt><mi>g</mi><mi>R</mi></msqrt></math>.</div>
+                          <div><b>3.</b> Период: <math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mo>(</mo><mi>R</mi><mo>+</mo><mi>h</mi><mo>)</mo></mrow><mi>v</mi></mfrac><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><msup><mrow><mo>(</mo><mi>R</mi><mo>+</mo><mi>h</mi><mo>)</mo></mrow><mn>3</mn></msup><mrow><mi>G</mi><mi>M</mi></mrow></mfrac></msqrt></math>.</div>
                       """.trimIndent(),
-                      tags = "тяготение гравитация космическая скорость спутник орбита планета"
+                      tags = "тяготение гравитация космическая скорость спутник орбита планета период вывод"
                   ),
 
                   // ==================== ФИЗИКА: СТАТИКА И ГИДРОСТАТИКА ====================
@@ -271,19 +304,21 @@ jobs:
                       id = "phys_stat_1",
                       subject = "physics",
                       category = "Статика и Гидростатика",
-                      title = "Статика, моменты сил и подвижный блок",
-                      canUseDirect = true,
+                      title = "Правило моментов и кинематическая связь блока",
+                      canUseDirect = false,
                       mathMl = """
                           <div class="f-row"><math><mi>M</mi><mo>=</mo><mi>F</mi><mo>·</mo><mi>d</mi></math></div>
                           <div class="f-row"><math><mo>∑</mo><msub><mi>M</mi><mtext>по час.</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>M</mi><mtext>пр. час.</mtext></msub></math></div>
                           <div class="f-row"><math><msub><mi>a</mi><mtext>оси</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac></math></div>
                       """.trimIndent(),
-                      legend = "d — плечо силы (перпендикуляр от оси вращения до линии действия силы)",
+                      legend = "Правило моментов можно сразу, а связь ускорений подвижного блока нужно обосновывать через длину нити!",
                       derivationMathMl = """
-                          <div><b>Кинематическая связь подвижного блока:</b></div>
-                          <div>Из постоянства длины нити <math><mo>(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mtext>оси</mtext></msub><mo>)</mo><mo>+</mo><mo>(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mtext>оси</mtext></msub><mo>)</mo><mo>=</mo><mtext>const</mtext></math> следует <math><msub><mi>x</mi><mtext>оси</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac></math> и <math><msub><mi>a</mi><mtext>оси</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac></math>.</div>
+                          <div><b>Обязательный вывод кинематической связи подвижного блока:</b></div>
+                          <div><b>1.</b> Запишем длину нерастяжимой нити через координаты концов и оси: <math><mi>L</mi><mo>=</mo><mo>(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mtext>оси</mtext></msub><mo>)</mo><mo>+</mo><mo>(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mtext>оси</mtext></msub><mo>)</mo><mo>+</mo><mi>π</mi><mi>R</mi><mo>=</mo><mtext>const</mtext></math>.</div>
+                          <div><b>2.</b> Выражаем координату оси: <math><msub><mi>x</mi><mtext>оси</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac><mo>+</mo><mtext>const</mtext></math>.</div>
+                          <div><b>3.</b> Дважды берём производную по времени → <math><msub><mi>a</mi><mtext>оси</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac></math>.</div>
                       """.trimIndent(),
-                      tags = "статика момент силы плечо рычаг равновесие подвижный блок связь"
+                      tags = "статика момент силы плечо рычаг равновесие подвижный блок связь нить вывод"
                   ),
                   FormulaItem(
                       id = "phys_stat_2",
@@ -298,9 +333,10 @@ jobs:
                       """.trimIndent(),
                       legend = "p₀ — атмосферное давление, ρ_ж — плотность жидкости, V_погр — объём погружённой части",
                       derivationMathMl = """
-                          <div><b>Важно:</b> если тело плотно прижато ко дну сосуда (между дном и телом нет прослойки жидкости), сила Архимеда <b>не действует вверх</b> — давление жидкости сверху прижимает тело ко дну!</div>
+                          <div><b>Вывод гидростатического давления столба:</b></div>
+                          <div>Сила тяжести столба жидкости площадью <math><mi>S</mi></math> и высотой <math><mi>h</mi></math>: <math><mi>F</mi><mo>=</mo><mi>m</mi><mi>g</mi><mo>=</mo><mi>ρ</mi><mi>V</mi><mi>g</mi><mo>=</mo><mi>ρ</mi><mi>S</mi><mi>h</mi><mi>g</mi></math>. Делим на площадь <math><mi>S</mi></math> → <math><mi>p</mi><mo>=</mo><mfrac><mi>F</mi><mi>S</mi></mfrac><mo>=</mo><mi>ρ</mi><mi>g</mi><mi>h</mi></math>.</div>
                       """.trimIndent(),
-                      tags = "гидростатика давление архимед плавание плотность жидкость сосуд"
+                      tags = "гидростатика давление архимед плавание плотность жидкость сосуд вывод"
                   ),
 
                   // ==================== ФИЗИКА: ЗАКОНЫ СОХРАНЕНИЯ ====================
@@ -319,9 +355,10 @@ jobs:
                       """.trimIndent(),
                       legend = "A_неконс — работа внешних сил и силы трения; при упругом ударе сохраняются и импульс, и E_к",
                       derivationMathMl = """
-                          <div><b>Теорема об изменении кинетической энергии:</b> <math><msub><mi>E</mi><mtext>к2</mtext></msub><mo>−</mo><msub><mi>E</mi><mtext>к1</mtext></msub><mo>=</mo><msub><mi>A</mi><mtext>всех сил</mtext></msub></math> (работает даже в неинерциальных системах при учёте сил инерции и при переменной силе).</div>
+                          <div><b>Вывод скорости при абсолютно упругом центральном ударе о неподвижную стенку/тело:</b></div>
+                          <div>Из системы <math><msub><mi>m</mi><mn>1</mn></msub><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><msub><mi>m</mi><mn>1</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>v</mi><mn>2</mn></msub></math> и <math><mfrac><mrow><msub><mi>m</mi><mn>1</mn></msub><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup></mrow><mn>2</mn></mfrac><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mn>1</mn></msub><msubsup><mi>v</mi><mn>1</mn><mn>2</mn></msubsup></mrow><mn>2</mn></mfrac><mo>+</mo><mfrac><mrow><msub><mi>m</mi><mn>2</mn></msub><msubsup><mi>v</mi><mn>2</mn><mn>2</mn></msubsup></mrow><mn>2</mn></mfrac></math> переносим слагаемые с <math><msub><mi>m</mi><mn>1</mn></msub></math> влево и делим второе уравнение на первое: <math><msub><mi>v</mi><mn>0</mn></msub><mo>+</mo><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msub><mi>v</mi><mn>2</mn></msub></math>.</div>
                       """.trimIndent(),
-                      tags = "импульс работа мощность кинетическая потенциальная энергия пружина сохранение"
+                      tags = "импульс работа мощность кинетическая потенциальная энергия пружина сохранение упругий удар вывод"
                   ),
 
                   // ==================== ФИЗИКА: КОЛЕБАНИЯ И ВОЛНЫ ====================
@@ -340,9 +377,10 @@ jobs:
                       """.trimIndent(),
                       legend = "l — длина нити математического маятника, λ — длина волны",
                       derivationMathMl = """
-                          <div><b>Маятник в лифте или в электрическом поле:</b> вместо <math><mi>g</mi></math> подставляется эффективное ускорение <math><msub><mi>g</mi><mtext>эфф</mtext></msub><mo>=</mo><mo>|</mo><mover><mi>g</mi><mo>→</mo></mover><mo>−</mo><mover><mi>a</mi><mo>→</mo></mover><mo>|</mo></math> (при движении вверх с ускорением <math><mi>a</mi></math>: <math><msub><mi>g</mi><mtext>эфф</mtext></msub><mo>=</mo><mi>g</mi><mo>+</mo><mi>a</mi></math>).</div>
+                          <div><b>Вывод циклической частоты пружинного маятника:</b></div>
+                          <div>По II закону Ньютона <math><mi>m</mi><msub><mi>a</mi><mi>x</mi></msub><mo>=</mo><mo>−</mo><mi>k</mi><mi>x</mi><mo>⇒</mo><msub><mi>a</mi><mi>x</mi></msub><mo>=</mo><mo>−</mo><mfrac><mi>k</mi><mi>m</mi></mfrac><mi>x</mi></math>. Сравнивая с уравнением гармонических колебаний <math><msub><mi>a</mi><mi>x</mi></msub><mo>=</mo><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mi>x</mi></math>, получаем <math><mi>ω</mi><mo>=</mo><msqrt><mfrac><mi>k</mi><mi>m</mi></mfrac></msqrt></math> и <math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>ω</mi></mfrac><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>m</mi><mi>k</mi></mfrac></msqrt></math>.</div>
                       """.trimIndent(),
-                      tags = "колебания маятник математический пружинный период амплитуда длина волны звук"
+                      tags = "колебания маятник математический пружинный период амплитуда длина волны звук вывод"
                   ),
 
                   // ==================== ФИЗИКА: МКТ И ТЕРМОДИНАМИКА ====================
@@ -350,20 +388,23 @@ jobs:
                       id = "phys_mkt_1",
                       subject = "physics",
                       category = "МКТ и Термодинамика",
-                      title = "Основы МКТ и уравнение Менделеева–Клапейрона",
-                      canUseDirect = true,
+                      title = "Основы МКТ, Менделеев–Клапейрон и плотность газа",
+                      canUseDirect = false,
                       mathMl = """
                           <div class="f-row"><math><mi>ν</mi><mo>=</mo><mfrac><mi>m</mi><mi>M</mi></mfrac><mo>=</mo><mfrac><mi>N</mi><msub><mi>N</mi><mi>A</mi></msub></mfrac></math></div>
                           <div class="f-row"><math><mi>p</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><msub><mi>m</mi><mn>0</mn></msub><mi>n</mi><mover><msup><mi>v</mi><mn>2</mn></msup><mo>¯</mo></mover><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>n</mi><msub><mover><mi>E</mi><mo>¯</mo></mover><mtext>к</mtext></msub></math></div>
                           <div class="f-row"><math><msub><mover><mi>E</mi><mo>¯</mo></mover><mtext>к</mtext></msub><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>k</mi><mi>T</mi><mspace width="1em"/><mi>p</mi><mo>=</mo><mi>n</mi><mi>k</mi><mi>T</mi></math></div>
                           <div class="f-row"><math><mi>p</mi><mi>V</mi><mo>=</mo><mi>ν</mi><mi>R</mi><mi>T</mi><mo>=</mo><mfrac><mi>m</mi><mi>M</mi></mfrac><mi>R</mi><mi>T</mi></math></div>
+                          <div class="f-row"><math><mi>p</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>R</mi><mi>T</mi></mrow><mi>M</mi></mfrac></math></div>
                       """.trimIndent(),
-                      legend = "n = N/V — концентрация, T = t°C + 273 [К], v_кв = √(3RT/M)",
+                      legend = "Менделеев–Клапейрон можно сразу, а формулу давления через плотность p = ρRT/M нужно выводить!",
                       derivationMathMl = """
-                          <div><b>Закон Дальтона для смеси газов:</b> <math><msub><mi>p</mi><mtext>смеси</mtext></msub><mo>=</mo><msub><mi>p</mi><mn>1</mn></msub><mo>+</mo><msub><mi>p</mi><mn>2</mn></msub><mo>+</mo><mo>…</mo></math> (парциальные давления складываются).</div>
-                          <div><b>Связь давления и плотности:</b> <math><mi>p</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>R</mi><mi>T</mi></mrow><mi>M</mi></mfrac></math> (выводится делением <math><mi>p</mi><mi>V</mi><mo>=</mo><mfrac><mi>m</mi><mi>M</mi></mfrac><mi>R</mi><mi>T</mi></math> на <math><mi>V</mi></math>).</div>
+                          <div><b>Обязательный вывод связи давления и плотности:</b></div>
+                          <div><b>1.</b> Берём уравнение Менделеева–Клапейрона: <math><mi>p</mi><mi>V</mi><mo>=</mo><mfrac><mi>m</mi><mi>M</mi></mfrac><mi>R</mi><mi>T</mi></math>.</div>
+                          <div><b>2.</b> Делим обе части на объём <math><mi>V</mi></math> и подставляем плотность <math><mi>ρ</mi><mo>=</mo><mfrac><mi>m</mi><mi>V</mi></mfrac></math> → <math><mi>p</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>R</mi><mi>T</mi></mrow><mi>M</mi></mfrac></math>.</div>
+                          <div><b>3.</b> Вывод среднеквадратичной скорости: <math><mfrac><mrow><msub><mi>m</mi><mn>0</mn></msub><msubsup><mi>v</mi><mtext>кв</mtext><mn>2</mn></msubsup></mrow><mn>2</mn></mfrac><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>k</mi><mi>T</mi><mo>⇒</mo><msub><mi>v</mi><mtext>кв</mtext></msub><mo>=</mo><msqrt><mfrac><mrow><mn>3</mn><mi>k</mi><mi>T</mi></mrow><msub><mi>m</mi><mn>0</mn></msub></mfrac></msqrt><mo>=</mo><msqrt><mfrac><mrow><mn>3</mn><mi>R</mi><mi>T</mi></mrow><mi>M</mi></mfrac></msqrt></math>.</div>
                       """.trimIndent(),
-                      tags = "мкт менделеев клапейрон концентрация моль авогадро давление температура"
+                      tags = "мкт менделеев клапейрон концентрация моль авогадро давление плотность скорость вывод"
                   ),
                   FormulaItem(
                       id = "phys_mkt_2",
@@ -380,9 +421,10 @@ jobs:
                       """.trimIndent(),
                       legend = "p_нп — давление насыщенного пара (при 100 °C p_нп = 10⁵ Па), A = pΔV при p = const",
                       derivationMathMl = """
-                          <div><b>Ловушка с влажностью:</b> давление насыщенного пара <math><msub><mi>p</mi><mtext>нп</mtext></msub></math> зависит <b>только от температуры</b>. При изотермическом сжатии влажного воздуха давление пара растёт только до <math><msub><mi>p</mi><mtext>нп</mtext></msub></math> (<math><mi>φ</mi><mo>=</mo><mn>100</mn><mo>%</mo></math>), дальше лишний пар конденсируется в росу.</div>
+                          <div><b>Вывод теплоты при изобарном расширении одноатомного газа:</b></div>
+                          <div><math><mi>A</mi><mo>=</mo><mi>p</mi><mi>Δ</mi><mi>V</mi><mo>=</mo><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi></math>, <math><mi>Δ</mi><mi>U</mi><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi></math>. По I закону термодинамики <math><mi>Q</mi><mo>=</mo><mi>Δ</mi><mi>U</mi><mo>+</mo><mi>A</mi><mo>=</mo><mfrac><mn>5</mn><mn>2</mn></mfrac><mi>ν</mi><mi>R</mi><mi>Δ</mi><mi>T</mi><mo>=</mo><mfrac><mn>5</mn><mn>2</mn></mfrac><mi>p</mi><mi>Δ</mi><mi>V</mi></math>.</div>
                       """.trimIndent(),
-                      tags = "термодинамика кпд карно внутренняя энергия теплоемкость плавление парообразование влажность"
+                      tags = "термодинамика кпд карно внутренняя энергия теплоемкость плавление парообразование влажность изобара вывод"
                   ),
 
                   // ==================== ФИЗИКА: ЭЛЕКТРОДИНАМИКА ====================
@@ -400,48 +442,52 @@ jobs:
                       """.trimIndent(),
                       legend = "E = U/d — только в однородном поле (внутри плоского конденсатора)",
                       derivationMathMl = """
-                          <div><b>Соединение конденсаторов:</b></div>
-                          <div>• Параллельное: <math><msub><mi>C</mi><mtext>общ</mtext></msub><mo>=</mo><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub></math>.</div>
-                          <div>• Последовательное: <math><mfrac><mn>1</mn><msub><mi>C</mi><mtext>общ</mtext></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><msub><mi>C</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>C</mi><mn>2</mn></msub></mfrac></math>.</div>
+                          <div><b>Вывод напряжённости внутри конденсатора при постоянном заряде:</b></div>
+                          <div><math><mi>E</mi><mo>=</mo><mfrac><mi>U</mi><mi>d</mi></mfrac><mo>=</mo><mfrac><mi>q</mi><mrow><mi>C</mi><mi>d</mi></mrow></mfrac><mo>=</mo><mfrac><mi>q</mi><mrow><mi>ε</mi><msub><mi>ε</mi><mn>0</mn></msub><mi>S</mi></mrow></mfrac></math> — при раздвигании пластин отключённого конденсатора (<math><mi>q</mi><mo>=</mo><mtext>const</mtext></math>) напряжённость поля <math><mi>E</mi></math> <b>не меняется</b>!</div>
                       """.trimIndent(),
-                      tags = "электростатика кулон напряженность потенциал напряжение конденсатор емкость"
+                      tags = "электростатика кулон напряженность потенциал напряжение конденсатор емкость вывод"
                   ),
                   FormulaItem(
                       id = "phys_el_2",
                       subject = "physics",
                       category = "Электродинамика",
-                      title = "Постоянный ток, закон Ома и мощность",
-                      canUseDirect = true,
+                      title = "Постоянный ток, закон Ома и максимум мощности",
+                      canUseDirect = false,
                       mathMl = """
                           <div class="f-row"><math><mi>I</mi><mo>=</mo><mfrac><mi>q</mi><mi>t</mi></mfrac><mspace width="1em"/><mi>R</mi><mo>=</mo><mi>ρ</mi><mfrac><mi>l</mi><mi>S</mi></mfrac></math></div>
                           <div class="f-row"><math><mi>I</mi><mo>=</mo><mfrac><mi>U</mi><mi>R</mi></mfrac><mspace width="1em"/><mi>I</mi><mo>=</mo><mfrac><mi>ℰ</mi><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow></mfrac></math></div>
-                          <div class="f-row"><math><mi>U</mi><mo>=</mo><mi>ℰ</mi><mo>−</mo><mi>I</mi><mi>r</mi></math></div>
-                          <div class="f-row"><math><mi>Q</mi><mo>=</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi><mi>t</mi><mspace width="1em"/><mi>P</mi><mo>=</mo><mi>I</mi><mi>U</mi><mo>=</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi><mo>=</mo><mfrac><msup><mi>U</mi><mn>2</mn></msup><mi>R</mi></mfrac></math></div>
+                          <div class="f-row"><math><mi>Q</mi><mo>=</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi><mi>t</mi><mspace width="1em"/><mi>P</mi><mo>=</mo><mi>I</mi><mi>U</mi><mo>=</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi></math></div>
+                          <div class="f-row"><math><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><msup><mi>ℰ</mi><mn>2</mn></msup><mrow><mn>4</mn><mi>r</mi></mrow></mfrac><mspace width="0.6em"/><mtext>(при </mtext><mi>R</mi><mo>=</mo><mi>r</mi><mtext>)</mtext></math></div>
                       """.trimIndent(),
-                      legend = "ℰ — ЭДС, r — внутреннее сопротивление, ρ — удельное сопротивление проводника",
+                      legend = "Закон Ома можно сразу, а формулу максимальной полезной мощности P_max нужно выводить!",
                       derivationMathMl = """
-                          <div><b>Максимум полезной мощности во внешней цепи:</b> <math><msub><mi>P</mi><mi>R</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mi>ℰ</mi><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mi>R</mi></math> максимальна при <math><mi>R</mi><mo>=</mo><mi>r</mi></math> и равна <math><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><msup><mi>ℰ</mi><mn>2</mn></msup><mrow><mn>4</mn><mi>r</mi></mrow></mfrac></math> (выводить через производную).</div>
+                          <div><b>Обязательный вывод максимума мощности во внешней цепи:</b></div>
+                          <div><b>1.</b> <math><msub><mi>P</mi><mi>R</mi></msub><mo>(</mo><mi>R</mi><mo>)</mo><mo>=</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi><mo>=</mo><mfrac><mrow><msup><mi>ℰ</mi><mn>2</mn></msup><mi>R</mi></mrow><msup><mrow><mo>(</mo><mi>R</mi><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mn>2</mn></msup></mfrac></math>.</div>
+                          <div><b>2.</b> Берём производную по <math><mi>R</mi></math> и приравниваем к нулю: <math><msub><mi>P</mi><mi>R</mi></msub><mo>'</mo><mo>=</mo><msup><mi>ℰ</mi><mn>2</mn></msup><mfrac><mrow><msup><mrow><mo>(</mo><mi>R</mi><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>R</mi><mo>(</mo><mi>R</mi><mo>+</mo><mi>r</mi><mo>)</mo></mrow><msup><mrow><mo>(</mo><mi>R</mi><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mn>4</mn></msup></mfrac><mo>=</mo><mn>0</mn><mo>⇒</mo><mi>r</mi><mo>−</mo><mi>R</mi><mo>=</mo><mn>0</mn><mo>⇒</mo><mi>R</mi><mo>=</mo><mi>r</mi></math>.</div>
+                          <div><b>3.</b> Подставляем <math><mi>R</mi><mo>=</mo><mi>r</mi></math> → <math><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><msup><mi>ℰ</mi><mn>2</mn></msup><mrow><mn>4</mn><mi>r</mi></mrow></mfrac></math>.</div>
                       """.trimIndent(),
-                      tags = "ток закон ома сопротивление эдс мощность джоуль ленц цепь"
+                      tags = "ток закон ома сопротивление эдс мощность джоуль ленц цепь максимум вывод"
                   ),
                   FormulaItem(
                       id = "phys_el_3",
                       subject = "physics",
                       category = "Электродинамика",
-                      title = "Магнетизм, индукция и колебательный контур",
-                      canUseDirect = true,
+                      title = "Магнетизм, индукция и радиус орбиты в поле B",
+                      canUseDirect = false,
                       mathMl = """
                           <div class="f-row"><math><msub><mi>F</mi><mtext>А</mtext></msub><mo>=</mo><mi>I</mi><mi>B</mi><mi>l</mi><mi>sin</mi><mi>α</mi><mspace width="1em"/><msub><mi>F</mi><mtext>Л</mtext></msub><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mi>sin</mi><mi>α</mi></math></div>
+                          <div class="f-row"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac><mspace width="1em"/><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div>
                           <div class="f-row"><math><mi>Φ</mi><mo>=</mo><mi>B</mi><mi>S</mi><mi>cos</mi><mi>α</mi><mspace width="1em"/><msub><mi>ℰ</mi><mi>i</mi></msub><mo>=</mo><mo>−</mo><mfrac><mrow><mi>Δ</mi><mi>Φ</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></math></div>
-                          <div class="f-row"><math><msub><mi>ℰ</mi><mrow><mi>i</mi><mtext> стерж</mtext></mrow></msub><mo>=</mo><mi>B</mi><mi>v</mi><mi>l</mi><mi>sin</mi><mi>α</mi></math></div>
-                          <div class="f-row"><math><msub><mi>Φ</mi><mi>L</mi></msub><mo>=</mo><mi>L</mi><mi>I</mi><mspace width="1em"/><msub><mi>ℰ</mi><mtext>си</mtext></msub><mo>=</mo><mo>−</mo><mi>L</mi><mfrac><mrow><mi>Δ</mi><mi>I</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac><mspace width="1em"/><msub><mi>W</mi><mi>L</mi></msub><mo>=</mo><mfrac><mrow><mi>L</mi><msup><mi>I</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></math></div>
-                          <div class="f-row"><math><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mi>L</mi><mi>C</mi></msqrt></math></div>
+                          <div class="f-row"><math><msub><mi>ℰ</mi><mtext>си</mtext></msub><mo>=</mo><mo>−</mo><mi>L</mi><mfrac><mrow><mi>Δ</mi><mi>I</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac><mspace width="1em"/><msub><mi>W</mi><mi>L</mi></msub><mo>=</mo><mfrac><mrow><mi>L</mi><msup><mi>I</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mspace width="1em"/><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mi>L</mi><mi>C</mi></msqrt></math></div>
                       """.trimIndent(),
-                      legend = "В Φ = BS cos α угол α — между B и НОРМАЛЬЮ к контуру!",
+                      legend = "Силы Ампера и Лоренца можно сразу, а радиус R и период T вращения частицы обязательно выводить!",
                       derivationMathMl = """
-                          <div><b>Радиус окружности заряда в магнитном поле:</b> из <math><mi>q</mi><mi>v</mi><mi>B</mi><mo>=</mo><mi>m</mi><mfrac><msup><mi>v</mi><mn>2</mn></msup><mi>R</mi></mfrac></math> выводим <math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math> (писать в 2 строчки обязательно).</div>
+                          <div><b>Обязательный вывод радиуса и периода частицы в поле B:</b></div>
+                          <div><b>1.</b> Сила Лоренца сообщает центростремительное ускорение: <math><mi>q</mi><mi>v</mi><mi>B</mi><mo>=</mo><mi>m</mi><mfrac><msup><mi>v</mi><mn>2</mn></msup><mi>R</mi></mfrac></math>.</div>
+                          <div><b>2.</b> Выражаем радиус: <math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math>.</div>
+                          <div><b>3.</b> Период обращения: <math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>R</mi></mrow><mi>v</mi></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math> (не зависит от скорости!).</div>
                       """.trimIndent(),
-                      tags = "магнитное поле ампер лоренц поток индукция самоиндукция катушка томсон контур"
+                      tags = "магнитное поле ампер лоренц поток индукция самоиндукция катушка томсон контур радиус вывод"
                   ),
 
                   // ==================== ФИЗИКА: ОПТИКА И КВАНТЫ ====================
@@ -459,9 +505,10 @@ jobs:
                       """.trimIndent(),
                       legend = "D = ±1/F [дптр] — оптическая сила линзы, d = 1/N — период дифракционной решётки",
                       derivationMathMl = """
-                          <div><b>Правило знаков тонкой линзы:</b> собирающая <math><mo>+</mo><mfrac><mn>1</mn><mi>F</mi></mfrac></math>, рассеивающая <math><mo>−</mo><mfrac><mn>1</mn><mi>F</mi></mfrac></math>; действительное изображение <math><mo>+</mo><mfrac><mn>1</mn><mi>f</mi></mfrac></math>, мнимое <math><mo>−</mo><mfrac><mn>1</mn><mi>f</mi></mfrac></math>.</div>
+                          <div><b>Вывод минимального расстояния L между предметом и экраном в собирающей линзе:</b></div>
+                          <div><math><mi>L</mi><mo>=</mo><mi>d</mi><mo>+</mo><mi>f</mi></math>. Из <math><mfrac><mn>1</mn><mi>F</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><mi>L</mi><mo>−</mo><mi>d</mi></mrow></mfrac></math> получаем квадратное уравнение <math><msup><mi>d</mi><mn>2</mn></msup><mo>−</mo><mi>L</mi><mi>d</mi><mo>+</mo><mi>L</mi><mi>F</mi><mo>=</mo><mn>0</mn></math>. Дискриминант <math><mi>D</mi><mo>=</mo><msup><mi>L</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>L</mi><mi>F</mi><mo>≥</mo><mn>0</mn><mo>⇒</mo><msub><mi>L</mi><mtext>min</mtext></msub><mo>=</mo><mn>4</mn><mi>F</mi></math>.</div>
                       """.trimIndent(),
-                      tags = "оптика преломление отражение линза фокус увеличение дифракционная решетка"
+                      tags = "оптика преломление отражение линза фокус увеличение дифракционная решетка вывод"
                   ),
                   FormulaItem(
                       id = "phys_opt_2",
@@ -477,11 +524,10 @@ jobs:
                       """.trimIndent(),
                       legend = "A_вых = hν_кр = hc/λ_кр — работа выхода, T — период полураспада",
                       derivationMathMl = """
-                          <div><b>Ядерные реакции:</b></div>
-                          <div>• α-распад (<math><msubsup><mrow></mrow><mn>2</mn><mn>4</mn></msubsup><mtext>He</mtext></math>): заряд <math><mi>Z</mi><mo>→</mo><mi>Z</mi><mo>−</mo><mn>2</mn></math>, массовое число <math><mi>A</mi><mo>→</mo><mi>A</mi><mo>−</mo><mn>4</mn></math>.</div>
-                          <div>• β⁻-распад (<math><msubsup><mrow></mrow><mrow><mo>−</mo><mn>1</mn></mrow><mn>0</mn></msubsup><mi>e</mi></math>): заряд <math><mi>Z</mi><mo>→</mo><mi>Z</mi><mo>+</mo><mn>1</mn></math>, <math><mi>A</mi></math> не меняется.</div>
+                          <div><b>Вывод красной границы фотоэффекта:</b></div>
+                          <div>На пороге вырывания электронов их кинетическая энергия равна нулю (<math><msub><mi>v</mi><mtext>max</mtext></msub><mo>=</mo><mn>0</mn></math>), тогда <math><mi>h</mi><msub><mi>ν</mi><mtext>кр</mtext></msub><mo>=</mo><msub><mi>A</mi><mtext>вых</mtext></msub><mo>⇒</mo><msub><mi>ν</mi><mtext>кр</mtext></msub><mo>=</mo><mfrac><msub><mi>A</mi><mtext>вых</mtext></msub><mi>h</mi></mfrac></math>, <math><msub><mi>λ</mi><mtext>кр</mtext></msub><mo>=</mo><mfrac><mrow><mi>h</mi><mi>c</mi></mrow><msub><mi>A</mi><mtext>вых</mtext></msub></mfrac></math>.</div>
                       """.trimIndent(),
-                      tags = "фотон фотоэффект эйнштейн красная граница бор полураспад альфа бета ядро"
+                      tags = "фотон фотоэффект эйнштейн красная граница бор полураспад альфа бета ядро вывод"
                   ),
 
                   // ==================== ПРОФМАТ: АЛГЕБРА ====================
@@ -518,11 +564,11 @@ jobs:
                       """.trimIndent(),
                       legend = "ОДЗ: a > 0, a ≠ 1, x > 0, y > 0 (при вынесении чётной степени аргумента ставим модуль!)",
                       derivationMathMl = """
-                          <div><b>Рационализация для №15 (на ОДЗ):</b></div>
-                          <div>• <math><msub><mi>log</mi><mi>h</mi></msub><mi>f</mi><mo>−</mo><msub><mi>log</mi><mi>h</mi></msub><mi>g</mi><mo>⇔</mo><mo>(</mo><mi>h</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>(</mo><mi>f</mi><mo>−</mo><mi>g</mi><mo>)</mo></math></div>
-                          <div>• <math><msup><mi>h</mi><mi>f</mi></msup><mo>−</mo><msup><mi>h</mi><mi>g</mi></msup><mo>⇔</mo><mo>(</mo><mi>h</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>(</mo><mi>f</mi><mo>−</mo><mi>g</mi><mo>)</mo></math></div>
+                          <div><b>Вывод перехода к новому основанию <math><mi>c</mi></math>:</b></div>
+                          <div>Пусть <math><msub><mi>log</mi><mi>a</mi></msub><mi>b</mi><mo>=</mo><mi>x</mi><mo>⇔</mo><msup><mi>a</mi><mi>x</mi></msup><mo>=</mo><mi>b</mi></math>. Логарифмируем обе части по основанию <math><mi>c</mi></math>: <math><mi>x</mi><msub><mi>log</mi><mi>c</mi></msub><mi>a</mi><mo>=</mo><msub><mi>log</mi><mi>c</mi></msub><mi>b</mi><mo>⇒</mo><mi>x</mi><mo>=</mo><mfrac><mrow><msub><mi>log</mi><mi>c</mi></msub><mi>b</mi></mrow><mrow><msub><mi>log</mi><mi>c</mi></msub><mi>a</mi></mrow></mfrac></math>.</div>
+                          <div><b>Рационализация в №15 (на ОДЗ):</b> <math><msub><mi>log</mi><mi>h</mi></msub><mi>f</mi><mo>−</mo><msub><mi>log</mi><mi>h</mi></msub><mi>g</mi><mo>⇔</mo><mo>(</mo><mi>h</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>(</mo><mi>f</mi><mo>−</mo><mi>g</mi><mo>)</mo></math>.</div>
                       """.trimIndent(),
-                      tags = "логарифм рационализация неравенство одз основание степень"
+                      tags = "логарифм рационализация неравенство одз основание степень вывод"
                   ),
 
                   // ==================== ПРОФМАТ: ТРИГОНОМЕТРИЯ ====================
@@ -541,11 +587,10 @@ jobs:
                       """.trimIndent(),
                       legend = "Понижение степени: sin²α = (1 − cos 2α)/2; cos²α = (1 + cos 2α)/2",
                       derivationMathMl = """
-                          <div><b>Формулы приведения (мнемоника):</b></div>
-                          <div><b>1.</b> Если угол <math><mfrac><mi>π</mi><mn>2</mn></mfrac><mo>±</mo><mi>α</mi></math> или <math><mfrac><mrow><mn>3</mn><mi>π</mi></mrow><mn>2</mn></mfrac><mo>±</mo><mi>α</mi></math> («вертикальная ось») — меняем функцию на кофункцию (<math><mi>sin</mi><mo>↔</mo><mi>cos</mi></math>).</div>
-                          <div><b>2.</b> Знак ставим по <b>исходной</b> функции в той четверти, куда попал угол (считая <math><mi>α</mi></math> острым).</div>
+                          <div><b>Вывод формул понижения степени:</b> из <math><mi>cos</mi><mn>2</mn><mi>α</mi><mo>=</mo><mn>1</mn><mo>−</mo><mn>2</mn><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi></math> выражаем <math><msup><mi>sin</mi><mn>2</mn></msup><mi>α</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>cos</mi><mn>2</mn><mi>α</mi></mrow><mn>2</mn></mfrac></math>.</div>
+                          <div><b>Формулы приведения:</b> для <math><mfrac><mi>π</mi><mn>2</mn></mfrac><mo>±</mo><mi>α</mi></math> и <math><mfrac><mrow><mn>3</mn><mi>π</mi></mrow><mn>2</mn></mfrac><mo>±</mo><mi>α</mi></math> меняем функцию на кофункцию (<math><mi>sin</mi><mo>↔</mo><mi>cos</mi></math>), знак ставим по исходной функции.</div>
                       """.trimIndent(),
-                      tags = "тригонометрия тождество двойной угол тангенс котангенс приведение"
+                      tags = "тригонометрия тождество двойной угол тангенс котангенс приведение вывод"
                   ),
                   FormulaItem(
                       id = "math_trig_2",
@@ -562,11 +607,10 @@ jobs:
                       """.trimIndent(),
                       legend = "Решения простейших уравнений: sin x = a ⇒ x = (−1)^n arcsin a + πn; cos x = a ⇒ x = ±arccos a + 2πn",
                       derivationMathMl = """
-                          <div><b>Частные случаи на окружности:</b></div>
-                          <div>• <math><mi>sin</mi><mi>x</mi><mo>=</mo><mn>0</mn><mo>⇒</mo><mi>x</mi><mo>=</mo><mi>π</mi><mi>n</mi></math></div>
-                          <div>• <math><mi>cos</mi><mi>x</mi><mo>=</mo><mn>0</mn><mo>⇒</mo><mi>x</mi><mo>=</mo><mfrac><mi>π</mi><mn>2</mn></mfrac><mo>+</mo><mi>π</mi><mi>n</mi></math></div>
+                          <div><b>Как легко вывести сумму синусов, если забыл:</b></div>
+                          <div>Замени <math><mi>α</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>y</mi></math>, <math><mi>β</mi><mo>=</mo><mi>x</mi><mo>−</mo><mi>y</mi></math> (тогда <math><mi>x</mi><mo>=</mo><mfrac><mrow><mi>α</mi><mo>+</mo><mi>β</mi></mrow><mn>2</mn></mfrac></math>, <math><mi>y</mi><mo>=</mo><mfrac><mrow><mi>α</mi><mo>−</mo><mi>β</mi></mrow><mn>2</mn></mfrac></math>) и сложи <math><mi>sin</mi><mo>(</mo><mi>x</mi><mo>+</mo><mi>y</mi><mo>)</mo><mo>+</mo><mi>sin</mi><mo>(</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo>)</mo><mo>=</mo><mn>2</mn><mi>sin</mi><mi>x</mi><mi>cos</mi><mi>y</mi></math>.</div>
                       """.trimIndent(),
-                      tags = "тригонометрия сумма углов разность произведение уравнения арксинус арккосинус"
+                      tags = "тригонометрия сумма углов разность произведение уравнения арксинус арккосинус вывод"
                   ),
 
                   // ==================== ПРОФМАТ: ПРОИЗВОДНАЯ ====================
@@ -586,6 +630,7 @@ jobs:
                       legend = "Угловой коэффициент касательной k = f'(x₀) = tg α; первообразная F'(x) = f(x)",
                       derivationMathMl = """
                           <div><b>Площадь криволинейной трапеции (Ньютон–Лейбниц):</b> <math><mi>S</mi><mo>=</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>d</mi><mi>x</mi><mo>=</mo><mi>F</mi><mo>(</mo><mi>b</mi><mo>)</mo><mo>−</mo><mi>F</mi><mo>(</mo><mi>a</mi><mo>)</mo></math>.</div>
+                          <div><b>Сложная функция:</b> <math><mo>(</mo><mi>f</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>)</mo><mo>'</mo><mo>=</mo><mi>f</mi><mo>'</mo><mo>(</mo><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>·</mo><mi>g</mi><mo>'</mo><mo>(</mo><mi>x</mi><mo>)</mo></math>.</div>
                       """.trimIndent(),
                       tags = "производная касательная первообразная интеграл площадь экстремум максимум минимум"
                   ),
@@ -606,12 +651,11 @@ jobs:
                       """.trimIndent(),
                       legend = "p = (a+b+c)/2 — полупериметр, R — описанный радиус, r — вписанный радиус",
                       derivationMathMl = """
-                          <div><b>Окружность и четырёхугольники (для №17):</b></div>
-                          <div>• Вписать окружность можно ⇔ <math><mi>a</mi><mo>+</mo><mi>c</mi><mo>=</mo><mi>b</mi><mo>+</mo><mi>d</mi></math>.</div>
-                          <div>• Описать окружность можно ⇔ <math><mo>∠</mo><mi>A</mi><mo>+</mo><mo>∠</mo><mi>C</mi><mo>=</mo><mn>180</mn><mo>°</mo></math>.</div>
-                          <div>• Касательная и секущая: <math><mi>A</mi><msup><mi>K</mi><mn>2</mn></msup><mo>=</mo><mi>A</mi><mi>B</mi><mo>·</mo><mi>A</mi><mi>C</mi></math>.</div>
+                          <div><b>Доказательство свойства биссектрисы (часто нужно в №17):</b></div>
+                          <div>Площади треугольников с общей высотой относятся как основания: <math><mfrac><msub><mi>S</mi><mn>1</mn></msub><msub><mi>S</mi><mn>2</mn></msub></mfrac><mo>=</mo><mfrac><msub><mi>a</mi><mn>1</mn></msub><msub><mi>b</mi><mn>1</mn></msub></mfrac></math>. С другой стороны, <math><mfrac><msub><mi>S</mi><mn>1</mn></msub><msub><mi>S</mi><mn>2</mn></msub></mfrac><mo>=</mo><mfrac><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><mo>·</mo><mi>l</mi><mi>sin</mi><mo>(</mo><mi>γ</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>b</mi><mo>·</mo><mi>l</mi><mi>sin</mi><mo>(</mo><mi>γ</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow></mfrac><mo>=</mo><mfrac><mi>a</mi><mi>b</mi></mfrac></math>.</div>
+                          <div><b>Окружность и четырёхугольники:</b> вписать ⇔ <math><mi>a</mi><mo>+</mo><mi>c</mi><mo>=</mo><mi>b</mi><mo>+</mo><mi>d</mi></math>; описать ⇔ <math><mo>∠</mo><mi>A</mi><mo>+</mo><mo>∠</mo><mi>C</mi><mo>=</mo><mn>180</mn><mo>°</mo></math>.</div>
                       """.trimIndent(),
-                      tags = "планиметрия треугольник герона синусов косинусов биссектриса окружность касательная"
+                      tags = "планиметрия треугольник герона синусов косинусов биссектриса окружность касательная вывод"
                   ),
 
                   // ==================== ПРОФМАТ: СТЕРЕОМЕТРИЯ ====================
@@ -630,7 +674,7 @@ jobs:
                       """.trimIndent(),
                       legend = "l — образующая конуса; Ax + By + Cz + D = 0 — уравнение плоскости с нормалью n(A; B; C)",
                       derivationMathMl = """
-                          <div><b>Углы в методе координат:</b></div>
+                          <div><b>Углы в методе координат (№14):</b></div>
                           <div>• Между прямыми (<math><msub><mover><mi>s</mi><mo>→</mo></mover><mn>1</mn></msub><mo>,</mo><msub><mover><mi>s</mi><mo>→</mo></mover><mn>2</mn></msub></math>): <math><mi>cos</mi><mi>φ</mi><mo>=</mo><mfrac><mrow><mo>|</mo><msub><mover><mi>s</mi><mo>→</mo></mover><mn>1</mn></msub><mo>·</mo><msub><mover><mi>s</mi><mo>→</mo></mover><mn>2</mn></msub><mo>|</mo></mrow><mrow><mo>|</mo><msub><mover><mi>s</mi><mo>→</mo></mover><mn>1</mn></msub><mo>|</mo><mo>·</mo><mo>|</mo><msub><mover><mi>s</mi><mo>→</mo></mover><mn>2</mn></msub><mo>|</mo></mrow></mfrac></math>.</div>
                           <div>• Между прямой <math><mover><mi>s</mi><mo>→</mo></mover></math> и плоскостью <math><mover><mi>n</mi><mo>→</mo></mover></math>: <math><mi>sin</mi><mi>φ</mi><mo>=</mo><mfrac><mrow><mo>|</mo><mover><mi>s</mi><mo>→</mo></mover><mo>·</mo><mover><mi>n</mi><mo>→</mo></mover><mo>|</mo></mrow><mrow><mo>|</mo><mover><mi>s</mi><mo>→</mo></mover><mo>|</mo><mo>·</mo><mo>|</mo><mover><mi>n</mi><mo>→</mo></mover><mo>|</mo></mrow></mfrac></math>.</div>
                       """.trimIndent(),
@@ -651,9 +695,10 @@ jobs:
                       """.trimIndent(),
                       legend = "q = 1 − p; k — повышающий коэффициент при ставке r% годовых",
                       derivationMathMl = """
-                          <div><b>Дифференцированный платёж (№16):</b> если тело долга <math><mi>S</mi></math> уменьшается равномерно на <math><mfrac><mi>S</mi><mi>n</mi></mfrac></math> каждый период, то общая переплата по процентам равна <math><mfrac><mi>r</mi><mn>100</mn></mfrac><mo>·</mo><mi>S</mi><mo>·</mo><mfrac><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac></math> (на ЕГЭ расписывать таблицей по годам!).</div>
+                          <div><b>Вывод переплаты при дифференцированных платежах (№16):</b></div>
+                          <div>Долг <math><mi>S</mi></math> уменьшается на <math><mfrac><mi>S</mi><mi>n</mi></mfrac></math> каждый период. Начисленные проценты образуют арифметическую прогрессию от <math><mfrac><mi>r</mi><mn>100</mn></mfrac><mi>S</mi></math> до <math><mfrac><mi>r</mi><mn>100</mn></mfrac><mfrac><mi>S</mi><mi>n</mi></mfrac></math>. Сумма переплаты: <math><mfrac><mi>r</mi><mn>100</mn></mfrac><mi>S</mi><mfrac><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac></math>.</div>
                       """.trimIndent(),
-                      tags = "вероятность бернулли сочетания кредит вклад процент аннуитет дифференцированный экономика"
+                      tags = "вероятность бернулли сочетания кредит вклад процент аннуитет дифференцированный экономика вывод"
                   )
               )
           }
@@ -766,7 +811,7 @@ jobs:
                   root.addView(subjRow)
 
                   val searchBox = EditText(this).apply {
-                      hint = "Поиск: баллистика, влажность, синус, блок..."
+                      hint = "Поиск: баллистика, вывод, влажность, блок..."
                       setHintTextColor(Color.parseColor("#5B616E"))
                       setTextColor(Color.parseColor("#ECEEF2"))
                       textSize = 13f
@@ -832,7 +877,7 @@ jobs:
                   btnMath.setTextColor(Color.parseColor(if (currentSubject == "math") "#7EB6D9" else "#7C828D"))
 
                   chipsContainer.removeAllViews()
-                  val cats = mutableListOf("ВСЕ", "★ ШПОРА")
+                  val cats = mutableListOf("ВСЕ", "★ ШПОРА", "ВЫВОДЫ")
                   cats.addAll(
                       FormulaRepository.allFormulas
                           .filter { it.subject == currentSubject }
@@ -873,6 +918,7 @@ jobs:
                           searchQuery.isNotEmpty() -> true
                           currentCategory == "ВСЕ" -> true
                           currentCategory == "★ ШПОРА" -> isFav(item.id)
+                          currentCategory == "ВЫВОДЫ" -> !item.canUseDirect
                           else -> item.category == currentCategory
                       }
                       val matchSearch = if (searchQuery.isEmpty()) true else {
@@ -952,7 +998,6 @@ jobs:
                       }
                       card.addView(tvName)
 
-                      // Все формулы строго белого цвета (#FFFFFF) и в столбик
                       val formulaWeb = WebView(this).apply {
                           setBackgroundColor(Color.TRANSPARENT)
                           isVerticalScrollBarEnabled = false
